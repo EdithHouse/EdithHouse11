@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EditHouse — Conecta Creadores con Editores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="home">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="logo">
+        <div class="logo-icon">EH</div>
+        Edit<span>House</span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="active">Inicio</a>
+        <a href="marketplace.html">Marketplace</a>
+        <a href="editores.html">Editores</a>
+        <a href="creadores.html">Creadores</a>
+      </div>
+      <div class="nav-actions">
+        <a href="publicar.html" class="btn btn-outline btn-sm">Publicar</a>
+        <a href="publicar.html" class="btn btn-primary btn-sm">Empezar</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">🎬 La casa de los editores y creadores</div>
+    <h1>
+      Conecta con el editor<br>
+      <span class="highlight">perfecto para tu nicho</span>
+    </h1>
+    <p>
+      EditHouse une creadores de contenido con editores especializados.
+      Publica tu proyecto, explora portafolios y encuentra el match ideal.
+    </p>
+    <div class="hero-ctas">
+      <a href="marketplace.html" class="btn btn-primary btn-lg">Explorar Marketplace</a>
+      <a href="editores.html" class="btn btn-outline btn-lg">Ver Editores</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-value">240+</div>
+        <div class="stat-label">Editores activos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">180+</div>
+        <div class="stat-label">Creadores</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">8</div>
+        <div class="stat-label">Nichos principales</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nichos -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Explora por nicho</h2>
+        <p class="section-subtitle">Editores especializados en lo que tú creas</p>
+      </div>
+    </div>
+    <div class="niches-grid" id="niches-grid"></div>
+  </section>
+
+  <!-- Cómo funciona -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Cómo funciona</h2>
+        <p class="section-subtitle">Simple, rápido y enfocado en resultados</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Crea tu perfil</h3>
+        <p>Ya seas creador o editor, publica tu portafolio, especialidades y lo que buscas.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Publica o explora</h3>
+        <p>Los creadores publican videos por editar. Los editores ofrecen sus servicios por nicho.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Conecta y colabora</h3>
+        <p>Revisa portafolios, contacta al match ideal y empieza a trabajar juntos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Editores destacados -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Editores destacados</h2>
+        <p class="section-subtitle">Profesionales listos para tu próximo proyecto</p>
+      </div>
+      <a href="editores.html" class="btn btn-outline btn-sm">Ver todos →</a>
+    </div>
+    <div class="cards-grid" id="featured-editors"></div>
+  </section>
+
+  <!-- CTA final -->
+  <section class="section text-center" style="padding-bottom: 80px;">
+    <h2 class="section-title" style="margin-bottom: 12px;">¿Listo para encontrar tu match?</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 28px; max-width: 480px; margin-left: auto; margin-right: auto;">
+      Únete a EditHouse y conecta con profesionales de tu nicho hoy mismo.
+    </p>
+    <div class="hero-ctas">
+      <a href="publicar.html" class="btn btn-primary btn-lg">Crear perfil gratis</a>
+      <a href="marketplace.html" class="btn btn-outline btn-lg">Ver marketplace</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>© 2026 EditHouse — Prototipo visual. Conectando creadores y editores.</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
