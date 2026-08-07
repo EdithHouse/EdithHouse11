@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EditHouse — Conecta Creadores con Editores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ===== EditHouse - Estilos principales ===== */
+:root {
+  --bg-primary: #0b0b0f;
+  --bg-secondary: #121218;
+  --bg-card: #1a1a24;
+  --bg-card-hover: #22222e;
+  --purple: #8b5cf6;
+  --purple-light: #a78bfa;
+  --purple-dark: #6d28d9;
+  --purple-glow: rgba(139, 92, 246, 0.25);
+  --text-primary: #f1f1f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --border: #2a2a36;
+  --success: #22c55e;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --transition: 0.25s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a { text-decoration: none; color: inherit; transition: var(--transition); cursor: pointer; }
+img { max-width: 100%; display: block; }
+ul { list-style: none; }
+button, .btn { cursor: pointer; border: none; font-family: inherit; transition: var(--transition); }
+
+/* ===== Navbar ===== */
+.navbar {
+  position: sticky; top: 0; z-index: 1000;
+  background: rgba(11, 11, 15, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+.navbar-inner {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; height: 68px;
+}
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+}
+.logo span { color: var(--purple-light); }
+.nav-links { display: flex; align-items: center; gap: 8px; }
+.nav-links a { padding: 8px 16px; border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.95rem; font-weight: 500; }
+.nav-links a:hover, .nav-links a.active { color: var(--text-primary); background: var(--bg-card); }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+
+/* ===== Buttons ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.95rem; }
+.btn-primary { background: linear-gradient(135deg, var(--purple), var(--purple-dark)); color: white; box-shadow: 0 4px 14px var(--purple-glow); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--purple-glow); filter: brightness(1.08); }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-primary); }
+.btn-outline:hover { border-color: var(--purple); color: var(--purple-light); background: rgba(139, 92, 246, 0.08); }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { color: var(--text-primary); background: var(--bg-card); }
+.btn-sm { padding: 7px 14px; font-size: 0.875rem; }
+.btn-lg { padding: 14px 28px; font-size: 1.05rem; }
+
+/* ===== Hero ===== */
+.hero { max-width: 1280px; margin: 0 auto; padding: 80px 24px 60px; text-align: center; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(139, 92, 246, 0.12); border: 1px solid rgba(139, 92, 246, 0.3);
+  color: var(--purple-light); padding: 6px 16px; border-radius: 50px; font-size: 0.875rem; font-weight: 500; margin-bottom: 28px;
+}
+.hero h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: 20px; }
+.hero h1 .highlight {
+  background: linear-gradient(135deg, var(--purple-light), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero p { font-size: 1.15rem; color: var(--text-secondary); max-width: 580px; margin: 0 auto 36px; }
+.hero-ctas { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.hero-stats { display: flex; justify-content: center; gap: 48px; margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--border); }
+.stat { text-align: center; }
+.stat-value { font-size: 1.8rem; font-weight: 700; color: var(--purple-light); }
+.stat-label { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
+
+/* ===== Banner ilustrativo ===== */
+.banner {
+  max-width: 1280px; margin: 0 auto 20px; padding: 0 24px;
+}
+.banner-inner {
+  display: flex; align-items: center; gap: 40px; flex-wrap: wrap;
+  background: linear-gradient(120deg, rgba(139,92,246,0.14), rgba(109,40,217,0.06));
+  border: 1px solid var(--border); border-radius: 20px; padding: 36px 40px; overflow: hidden;
+}
+.banner-text { flex: 1; min-width: 260px; }
+.banner-text h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.02em; }
+.banner-text p { color: var(--text-secondary); font-size: 0.98rem; max-width: 420px; margin-bottom: 18px; }
+.banner-art { flex: 1; min-width: 240px; max-width: 380px; }
+.banner-art svg { width: 100%; height: auto; display: block; }
+
+/* ===== Imágenes ilustrativas ===== */
+.illustration-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 8px; }
+.illustration-card { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg-card); }
+.illustration-card .illustration-media { height: 140px; display: flex; align-items: center; justify-content: center; }
+.illustration-card .illustration-media svg { width: 100%; height: 100%; }
+.illustration-card .illustration-caption { padding: 12px 16px; font-size: 0.85rem; color: var(--text-secondary); font-weight: 500; }
+
+/* ===== Sections ===== */
+.section { max-width: 1280px; margin: 0 auto; padding: 60px 24px; }
+.section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+.section-title { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+.section-subtitle { color: var(--text-secondary); margin-top: 6px; font-size: 0.95rem; }
+
+/* ===== Cards ===== */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: var(--transition); display: block; }
+.card:hover { border-color: rgba(139, 92, 246, 0.4); transform: translateY(-3px); box-shadow: var(--shadow); }
+.card-media { height: 160px; background: linear-gradient(135deg, #1e1b4b, #312e81); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; position: relative; }
+.card-media .badge { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: var(--purple-light); }
+.card-body { padding: 18px; }
+.card-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
+.card-meta { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px; }
+.card-desc { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-footer { display: flex; align-items: center; justify-content: space-between; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--purple-dark)); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; flex-shrink: 0; overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.avatar-sm { width: 28px; height: 28px; font-size: 0.75rem; }
+.avatar-lg { width: 80px; height: 80px; font-size: 1.6rem; }
+.user-info { display: flex; align-items: center; gap: 10px; }
+.user-name { font-weight: 500; font-size: 0.9rem; }
+.user-role { font-size: 0.8rem; color: var(--text-muted); }
+.price { font-weight: 700; color: var(--purple-light); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tag { background: rgba(139, 92, 246, 0.12); color: var(--purple-light); padding: 3px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 500; }
+
+/* ===== Niche cards ===== */
+.niches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+.niche-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px 16px; text-align: center; transition: var(--transition); cursor: pointer; display: block; }
+.niche-card:hover { border-color: var(--purple); background: rgba(139, 92, 246, 0.08); transform: translateY(-2px); }
+.niche-icon { font-size: 2rem; margin-bottom: 12px; }
+.niche-name { font-weight: 600; font-size: 0.95rem; }
+.niche-count { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+/* ===== How it works ===== */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.step { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; position: relative; }
+.step-number { width: 36px; height: 36px; background: linear-gradient(135deg, var(--purple), var(--purple-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 16px; }
+.step h3 { font-size: 1.1rem; margin-bottom: 8px; }
+.step p { color: var(--text-secondary); font-size: 0.9rem; }
+
+/* ===== Campaña - filtros ===== */
+.filters-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; align-items: center; }
+.filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-btn { padding: 8px 16px; border-radius: 50px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); font-size: 0.875rem; font-weight: 500; }
+.filter-btn:hover, .filter-btn.active { background: rgba(139, 92, 246, 0.15); border-color: var(--purple); color: var(--purple-light); }
+
+/* ===== Profile page ===== */
+.profile-header { background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 40px 24px; }
+.profile-header-inner { max-width: 1280px; margin: 0 auto; display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+.profile-info { flex: 1; min-width: 260px; }
+.profile-info h1 { font-size: 1.8rem; margin-bottom: 6px; }
+.profile-role { color: var(--purple-light); font-weight: 500; margin-bottom: 12px; }
+.profile-bio { color: var(--text-secondary); max-width: 500px; margin-bottom: 16px; }
+.profile-stats { display: flex; gap: 24px; margin-top: 16px; }
+.profile-stat strong { display: block; font-size: 1.2rem; }
+.profile-stat span { font-size: 0.85rem; color: var(--text-muted); }
+.profile-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.portfolio-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: var(--transition); }
+.portfolio-item:hover { border-color: rgba(139, 92, 246, 0.4); }
+.portfolio-thumb { height: 150px; background: linear-gradient(135deg, #1e1b4b, #4c1d95); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; overflow: hidden; }
+.portfolio-thumb video, .portfolio-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.portfolio-body { padding: 14px; }
+.portfolio-body h4 { font-size: 0.95rem; margin-bottom: 4px; }
+.portfolio-body p { font-size: 0.8rem; color: var(--text-muted); }
+
+/* ===== Forms ===== */
+.form-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; max-width: 640px; margin: 0 auto; }
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; font-weight: 500; margin-bottom: 8px; font-size: 0.9rem; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem; font-family: inherit; outline: none; transition: var(--transition);
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--purple); }
+.form-group textarea { min-height: 120px; resize: vertical; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ===== Footer ===== */
+.footer { border-top: 1px solid var(--border); padding: 40px 24px; margin-top: 60px; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
+.footer a { color: var(--purple-light); }
+
+/* ===== Utilities ===== */
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.text-center { text-align: center; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.mb-4 { margin-bottom: 16px; }
+.badge-status { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; }
+.badge-status.available { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.badge-status.busy { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+/* ===== Search box ===== */
+.search-box { flex: 1; min-width: 200px; position: relative; }
+.search-box input {
+  width: 100%; padding: 10px 16px 10px 42px; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem; outline: none;
+}
+.search-box input:focus { border-color: var(--purple); }
+.search-box-icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; opacity: 0.6; pointer-events: none;
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px;
+  animation: fadeIn 0.15s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-box {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  max-width: 440px; width: 100%; padding: 28px; box-shadow: var(--shadow);
+}
+.modal-box h3 { font-size: 1.2rem; margin-bottom: 6px; }
+.modal-box .modal-sub { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 18px; }
+.modal-box textarea {
+  width: 100%; min-height: 100px; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem; font-family: inherit; outline: none; resize: vertical; margin-bottom: 16px;
+}
+.modal-box textarea:focus { border-color: var(--purple); }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.modal-success { text-align: center; padding: 8px 0 4px; }
+.modal-success .modal-check {
+  width: 56px; height: 56px; border-radius: 50%; background: rgba(34,197,94,0.15); color: #4ade80;
+  display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 16px;
+}
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-card); border: 1px solid var(--purple); color: var(--text-primary);
+  padding: 12px 22px; border-radius: 50px; font-size: 0.9rem; font-weight: 500; box-shadow: var(--shadow);
+  z-index: 2500; display: flex; align-items: center; gap: 8px; animation: toastIn 0.2s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ===== Trust row (hero) ===== */
+.trust-row { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 24px; }
+.trust-row span { font-size: 0.85rem; color: var(--text-secondary); background: var(--bg-card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 50px; }
+
+/* ===== Flujo dual (creadores vs editores) ===== */
+.dual-flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; margin-bottom: 40px; }
+.flow-col-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 18px; }
+.dual-flow .steps { grid-template-columns: 1fr; gap: 14px; }
+.dual-flow .step { padding: 20px; }
+
+/* ===== FAQ ===== */
+.faq-list { display: flex; flex-direction: column; gap: 10px; max-width: 780px; }
+.faq-item { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); overflow: hidden; }
+.faq-question {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 16px 20px; background: transparent; border: none; color: var(--text-primary); font-weight: 600; font-size: 0.95rem; text-align: left;
+}
+.faq-caret { color: var(--purple-light); font-size: 1.1rem; flex-shrink: 0; }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.25s ease, padding 0.25s ease; padding: 0 20px; color: var(--text-secondary); font-size: 0.9rem; }
+.faq-answer.open { max-height: 300px; padding: 0 20px 18px; }
+
+/* ===== Divisor de auth (Google) ===== */
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--text-muted); font-size: 0.8rem; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* ===== VIP ===== */
+.vip-badge { display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1a1a1a; font-weight: 700; font-size: 0.72rem; padding: 3px 10px; border-radius: 50px; }
+.payment-methods { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.payment-method-btn {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-secondary); color: var(--text-primary); font-weight: 500; font-size: 0.9rem; text-align: left; cursor: pointer; transition: var(--transition);
+}
+.payment-method-btn:hover { border-color: var(--purple); background: rgba(139,92,246,0.08); }
+
+/* ===== Habilidades (chips seleccionables) ===== */
+.skills-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.skill-chip {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--bg-secondary); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 50px; font-size: 0.8rem; color: var(--text-secondary); cursor: pointer;
+}
+.skill-chip input { accent-color: var(--purple); }
+.skill-chip:has(input:checked) { border-color: var(--purple); color: var(--purple-light); background: rgba(139,92,246,0.1); }
+
+/* ===== Redes sociales ===== */
+.social-links { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.social-link {
+  display: inline-flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 50px; font-size: 0.82rem; color: var(--text-secondary); font-weight: 500;
+}
+.social-link:hover { border-color: var(--purple); color: var(--purple-light); }
+
+/* ===== Estrellas / calificación ===== */
+.stars-static { color: #fbbf24; font-size: 0.95rem; letter-spacing: 1px; }
+.star-picker { display: flex; gap: 6px; font-size: 1.8rem; margin-bottom: 16px; cursor: pointer; }
+.star-picker .star { color: var(--border); transition: var(--transition); }
+.star-picker .star.filled { color: #fbbf24; }
+.rating-summary { display: flex; align-items: center; gap: 8px; }
+.rating-summary .stars-static { font-size: 1.1rem; }
+.rating-count { color: var(--text-muted); font-size: 0.85rem; }
+
+/* ===== Carpetas de contenido ===== */
+.carpetas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+.carpeta-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: var(--transition); }
+.carpeta-card:hover { border-color: rgba(139, 92, 246, 0.4); }
+.carpeta-icon { font-size: 1.8rem; margin-bottom: 10px; }
+.carpeta-name { font-weight: 600; margin-bottom: 4px; }
+.carpeta-desc { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 12px; min-height: 34px; }
+.carpeta-count { font-size: 0.78rem; color: var(--purple-light); margin-bottom: 12px; }
+.carpeta-actions { display: flex; gap: 8px; }
+.new-carpeta-card {
+  border: 1px dashed var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; color: var(--text-secondary); min-height: 150px; cursor: pointer;
+}
+.new-carpeta-card:hover { border-color: var(--purple); color: var(--purple-light); }
+
+/* ===== Auth Modal ===== */
+.modal-box-lg { max-width: 560px; max-height: 88vh; overflow-y: auto; }
+.auth-tabs { display: flex; gap: 4px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 20px; }
+.auth-tab { flex: 1; padding: 9px 10px; border-radius: 6px; background: transparent; color: var(--text-secondary); font-weight: 600; font-size: 0.9rem; }
+.auth-tab.active { background: var(--purple); color: white; }
+.role-toggle { display: flex; gap: 10px; }
+.role-option { flex: 1; border: 1px solid var(--border); background: var(--bg-secondary); border-radius: var(--radius-sm); padding: 14px 10px; text-align: center; cursor: pointer; }
+.role-option input { display: none; }
+.role-option .role-icon { font-size: 1.4rem; margin-bottom: 6px; }
+.role-option .role-label { font-size: 0.85rem; font-weight: 600; }
+.role-option.selected { border-color: var(--purple); background: rgba(139, 92, 246, 0.12); color: var(--purple-light); }
+.avatar-upload { display: flex; align-items: center; gap: 16px; }
+.avatar-upload-preview {
+  width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+  background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+  display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.1rem;
+}
+.avatar-upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+.file-drop {
+  border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--bg-secondary);
+  padding: 10px 14px; text-align: center; cursor: pointer; font-size: 0.85rem; color: var(--text-secondary);
+}
+.file-drop:hover { border-color: var(--purple); color: var(--purple-light); }
+.field-hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
+.preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 12px; }
+.preview-item { position: relative; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; background: var(--bg-secondary); }
+.preview-item video, .preview-item img { width: 100%; height: 78px; object-fit: cover; display: block; }
+.preview-item .preview-name { font-size: 0.68rem; color: var(--text-muted); padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preview-item .preview-remove {
+  position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%;
+  background: rgba(0,0,0,0.7); color: white; font-size: 0.75rem; display: flex; align-items: center; justify-content: center;
+}
+.preview-only-badge {
+  display: inline-flex; align-items: center; gap: 5px; background: rgba(139, 92, 246, 0.12); color: var(--purple-light);
+  padding: 3px 10px; border-radius: 50px; font-size: 0.72rem; font-weight: 600; margin-top: 8px;
+}
+.nav-user-chip { display: flex; align-items: center; gap: 10px; }
+.nav-user-chip .avatar { cursor: pointer; }
+.nav-user-name { font-size: 0.88rem; font-weight: 600; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: var(--radius);
+  grid-column: 1 / -1;
+}
+.empty-state .empty-icon { font-size: 2.2rem; margin-bottom: 12px; }
+.empty-state h3 { color: var(--text-primary); font-size: 1.05rem; margin-bottom: 6px; }
+.empty-state p { font-size: 0.9rem; max-width: 380px; margin: 0 auto 18px; }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .hero { padding: 48px 20px 40px; }
+  .hero-stats { gap: 24px; }
+  .form-row { grid-template-columns: 1fr; }
+  .profile-header-inner { flex-direction: column; align-items: center; text-align: center; }
+  .profile-actions { justify-content: center; }
+  .profile-stats { justify-content: center; }
+}
+</style>
+<!-- Google Analytics: reemplaza GA_MEASUREMENT_ID por tu ID real (formato G-XXXXXXX)
+     desde analytics.google.com → Administrar → Flujos de datos. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'GA_MEASUREMENT_ID');
+</script>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="#/" class="logo">
+      <div class="logo-icon">EH</div>
+      Edit<span>House</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="#/" data-route="home">Inicio</a>
+      <a href="#/campana" data-route="campana">Campaña</a>
+      <a href="#/editores" data-route="editores">Editores</a>
+      <a href="#/creadores" data-route="creadores">Creadores</a>
+      <a href="#/admin" data-route="admin" id="nav-admin-link" style="display:none;">Admin</a>
+    </div>
+    <div class="nav-actions" id="nav-actions"></div>
+  </div>
+</nav>
+
+<div id="app"></div>
+
+<footer class="footer">
+  <p>© 2026 EditHouse — Conectando creadores y editores en un solo lugar.</p>
+</footer>
+
+<!-- Cliente de Supabase: base de datos y autenticación reales en la nube.
+     Ver las instrucciones de configuración (SUPABASE_URL / SUPABASE_ANON_KEY) más abajo. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<script>
+/* ============================================================
+   ===== CONEXIÓN A LA BASE DE DATOS (Supabase) =====
+   Para que el registro, el inicio de sesión y los contactos
+   sean REALES (persistan en la nube y no solo en este navegador),
+   esta página se conecta a un proyecto de Supabase (gratis).
+
+   PASOS PARA ACTIVARLO (una sola vez, ~10 min):
+   1. Crea una cuenta gratis en https://supabase.com y un proyecto nuevo.
+   2. En el panel del proyecto: Project Settings → API. Copia "Project URL"
+      y la llave "anon public", y pégalas abajo en SUPABASE_URL y SUPABASE_ANON_KEY.
+   3. Ve a "SQL Editor" y ejecuta el script SQL que te entregué aparte
+      (edithouse_schema.sql) para crear las tablas profiles, portfolio_items,
+      publicaciones y mensajes, con sus políticas de seguridad (RLS).
+   4. Ve a "Storage" y crea dos buckets públicos: "avatars" y "portfolio".
+   5. En Authentication → Providers, deja habilitado "Email".
+      (Opcional: desactiva "Confirm email" en Authentication → Settings
+      si quieres que el login funcione sin verificar el correo primero).
+   Mientras SUPABASE_URL/KEY sigan con el valor de ejemplo, la página avisa
+   que la base de datos no está conectada y no permite registrar ni iniciar sesión.
+   ============================================================ */
+const SUPABASE_URL = "https://zpumvayaezxjwccoinwn.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpwdW12YXlhZXp4andjY29pbnduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0NDA1MTMsImV4cCI6MjEwMTAxNjUxM30.IM9l6u7Zshf-DmJlKv3SkTxcDj_h6iYjx1rG1z8JA_8";
+const DB_CONFIGURADA = !SUPABASE_URL.includes("TU-PROYECTO") && !SUPABASE_ANON_KEY.includes("TU-LLAVE");
+
+/* ===== Pasarelas de pago =====
+   Reemplaza estos links por los reales de tu cuenta de comercio en cada
+   pasarela. Como esta página es un sitio estático (sin backend propio),
+   el pago se hace en la pasarela externa y luego queda registrado aquí
+   como "pendiente" para que el administrador lo confirme manualmente
+   desde el Panel de Administrador (#/admin). Para automatizar la
+   confirmación necesitas un webhook/backend con las API keys de cada
+   pasarela. */
+const PAYMENT_LINKS = {
+  mercadopago: "https://link.mercadopago.com/edithouse",
+  binance: "https://pay.binance.com/es/edithouse",
+  tarjeta: "#", // conecta aquí tu checkout de tarjeta (Stripe, dLocal, etc.)
+  transferencia: "#", // muestra aquí tus datos de cuenta o un link de transferencia
+  yappy: "https://yappy.com.pa/edithouse", // Yappy / Banco General Panamá
+};
+const PAYMENT_METHODS = [
+  { id: "mercadopago", name: "Mercado Pago", icon: "🟦" },
+  { id: "binance", name: "Binance Pay", icon: "🟡" },
+  { id: "tarjeta", name: "Tarjeta de crédito/débito", icon: "💳" },
+  { id: "transferencia", name: "Transferencia bancaria", icon: "🏦" },
+  { id: "yappy", name: "Yappy / Banco General", icon: "🇵🇦" },
+];
+const VIP_PRICE = "$2 USD/mes";
+
+const supabaseClient = DB_CONFIGURADA
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+function requireDB() {
+  if (!DB_CONFIGURADA) {
+    showToast("⚠️ Conecta primero tu base de datos Supabase (ver comentario en el código).");
+    return false;
+  }
+  return true;
+}
+
+/* ===== EditHouse - Nichos ===== */
+const NICHES = [
+  { id: "gaming", name: "Gaming", icon: "🎮" },
+  { id: "lifestyle", name: "Lifestyle", icon: "✨" },
+  { id: "educacion", name: "Educación", icon: "📚" },
+  { id: "finanzas", name: "Finanzas", icon: "💰" },
+  { id: "fitness", name: "Fitness", icon: "💪" },
+  { id: "humor", name: "Humor", icon: "😂" },
+  { id: "tech", name: "Tech", icon: "💻" },
+  { id: "belleza", name: "Belleza", icon: "💄" },
+];
+
+// Habilidades / software que un editor puede marcar en su perfil.
+const SKILLS = [
+  "Premiere Pro", "DaVinci Resolve", "After Effects", "CapCut", "Final Cut Pro", "Filmora",
+  "Motion Graphics", "Cortes dinámicos / Reels", "Color Grading", "Documental", "Montaje Gaming", "Edición asistida por IA",
+];
+
+// Plataformas destino que un creador/empresa puede elegir para su campaña.
+const PLATAFORMAS = [
+  { id: "reels", name: "Instagram Reels", icon: "📸" },
+  { id: "tiktok", name: "TikTok", icon: "🎵" },
+  { id: "shorts", name: "YouTube Shorts", icon: "▶️" },
+  { id: "youtube", name: "YouTube (largo)", icon: "🎬" },
+  { id: "ads", name: "Anuncios pagados", icon: "📢" },
+  { id: "otro", name: "Otro", icon: "🔗" },
+];
+
+// Objetivo principal de la campaña.
+const OBJETIVOS = [
+  { id: "awareness", name: "Reconocimiento de marca" },
+  { id: "conversion", name: "Conversión / Ventas" },
+  { id: "engagement", name: "Engagement / Comunidad" },
+  { id: "educativo", name: "Educativo / Informativo" },
+];
+
+// Estos arreglos se llenan con datos reales traídos de Supabase (loadAllData()).
+let EDITORES = [];
+let CREADORES = [];
+let PUBLICACIONES = [];
+let CARPETAS = [];       // carpetas de contenido de creadores/empresas
+let CALIFICACIONES = []; // calificaciones (1-5 estrellas) de editores
+let POSTULACIONES = [];  // postulaciones de editores a campañas (briefs)
+let PAGOS = [];           // pagos manuales (VIP y fondeo de campañas), pendientes de confirmar por admin
+let pendingGoogleUser = null; // usuario autenticado con Google que aún no tiene perfil creado
+
+// Usuario con sesión iniciada. Ahora sí es real: Supabase guarda el token de
+// sesión en este navegador, así que si recargas la página o vuelves más tarde
+// sigues con la sesión abierta hasta que uses "Salir".
+let currentUser = null;
+
+/* ===== Carga de datos reales desde Supabase ===== */
+async function loadAllData() {
+  if (!DB_CONFIGURADA) return;
+  const { data: perfiles, error: errPerfiles } = await supabaseClient
+    .from("profiles")
+    .select("*, portfolio_items(*)")
+    .order("created_at", { ascending: false });
+  if (errPerfiles) { console.error(errPerfiles); return; }
+
+  // Calificaciones (estrellas) de editores: se cargan primero para poder
+  // calcular el promedio y total de cada editor al armar EDITORES.
+  const { data: califs, error: errCalifs } = await supabaseClient
+    .from("calificaciones")
+    .select("*");
+  CALIFICACIONES = errCalifs ? [] : (califs || []);
+
+  function ratingInfo(editorId) {
+    const propias = CALIFICACIONES.filter(c => c.editor_id === editorId);
+    if (!propias.length) return { avg: null, count: 0 };
+    const avg = propias.reduce((sum, c) => sum + c.estrellas, 0) / propias.length;
+    return { avg: Math.round(avg * 10) / 10, count: propias.length };
+  }
+
+  EDITORES = (perfiles || [])
+    .filter(p => p.role === "editor")
+    .map(p => {
+      const { avg, count } = ratingInfo(p.id);
+      return {
+        id: p.id, name: p.name, niche: p.niche, role: "Editor",
+        bio: p.bio, rate: p.rate || "A convenir", rating: avg, ratingCount: count, jobs: p.jobs || 0,
+        available: p.available !== false, tags: p.tags || [], avatar: p.avatar_url,
+        contactEmail: p.email, contactPhone: p.phone,
+        social: {
+          instagram: p.social_instagram || null, tiktok: p.social_tiktok || null,
+          youtube: p.social_youtube || null, twitter: p.social_twitter || null,
+        },
+        skills: p.skills || [],
+        isVip: p.is_vip || false,
+        portfolio: (p.portfolio_items || []).filter(i => i.item_type === "portfolio"),
+      };
+    });
+
+  CREADORES = (perfiles || [])
+    .filter(p => p.role === "creador")
+    .map(p => ({
+      id: p.id, name: p.name, niche: p.niche, role: "Creador de Contenido",
+      bio: p.bio, tags: p.tags || [], avatar: p.avatar_url, followers: p.followers,
+      contactEmail: p.email, contactPhone: p.phone,
+      needs: (p.portfolio_items || []).filter(i => i.item_type === "need").map(i => ({ ...i, status: i.status || "Buscando editor" })),
+    }));
+
+  const { data: pubs, error: errPubs } = await supabaseClient
+    .from("publicaciones")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (!errPubs) {
+    PUBLICACIONES = (pubs || []).map(p => ({
+      id: p.id, type: p.type, title: p.title, niche: p.niche, author: p.author,
+      authorRole: p.author_role, description: p.description, budget: p.budget,
+      deadline: p.deadline, tags: p.tags || [], authorId: p.profile_id,
+      objective: p.objective || null, platforms: p.platforms || [], style: p.style || null,
+      deliverables: p.deliverables || null, editorsNeeded: p.editors_needed || 1, carpetaId: p.carpeta_id || null,
+      isVip: p.is_vip || false, funded: p.funded || false,
+    }));
+  }
+
+  // Postulaciones de editores a campañas (briefs).
+  const { data: postus, error: errPostus } = await supabaseClient.from("postulaciones").select("*");
+  POSTULACIONES = errPostus ? [] : (postus || []).map(p => ({
+    id: p.id, publicacionId: p.publicacion_id, editorId: p.editor_id,
+    mensaje: p.mensaje, budgetShare: p.budget_share, status: p.status, createdAt: p.created_at,
+  }));
+
+  // Pagos manuales (membresía VIP y fondeo de campañas). RLS solo deja ver
+  // los propios, salvo que el usuario logueado sea administrador.
+  const { data: pagosData, error: errPagos } = await supabaseClient
+    .from("pagos")
+    .select("*")
+    .order("created_at", { ascending: false });
+  PAGOS = errPagos ? [] : (pagosData || []).map(p => ({
+    id: p.id, profileId: p.profile_id, tipo: p.tipo, publicacionId: p.publicacion_id,
+    metodo: p.metodo, monto: p.monto, status: p.status, createdAt: p.created_at,
+  }));
+
+  // Si el usuario logueado ya tiene sesión, refresca sus flags (VIP/admin)
+  // en caso de que se hayan actualizado desde el panel de administrador.
+  if (currentUser) {
+    const propio = (perfiles || []).find(p => p.id === currentUser.id);
+    if (propio) { currentUser.isVip = propio.is_vip || false; currentUser.isAdmin = propio.is_admin || false; }
+  }
+
+  // Carpetas de contenido (de creadores/empresas), con sus archivos asociados.
+  const { data: carpetasData, error: errCarpetas } = await supabaseClient
+    .from("carpetas")
+    .select("*, portfolio_items(*)")
+    .order("created_at", { ascending: false });
+  CARPETAS = errCarpetas ? [] : (carpetasData || []).map(c => ({
+    id: c.id, profileId: c.profile_id, name: c.name, description: c.description,
+    items: c.portfolio_items || [],
+  }));
+}
+
+// Restaura la sesión activa (si la había) y arma el objeto currentUser con
+// los datos de su perfil, para que "Salir"/perfil/navbar funcionen igual que antes.
+async function restoreSession() {
+  if (!DB_CONFIGURADA) return;
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) return;
+  const { data: perfil } = await supabaseClient.from("profiles").select("*").eq("id", session.user.id).single();
+  if (perfil) {
+    currentUser = {
+      id: perfil.id, name: perfil.name, accountRole: perfil.role,
+      avatar: perfil.avatar_url, email: perfil.email, phone: perfil.phone,
+      isVip: perfil.is_vip || false, isAdmin: perfil.is_admin || false,
+    };
+  } else {
+    // Se autenticó (ej. con Google) pero todavía no tiene perfil creado.
+    pendingGoogleUser = session.user;
+  }
+}
+
+async function signInWithGoogle() {
+  if (!requireDB()) return;
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: window.location.href },
+  });
+  if (error) showToast("No se pudo iniciar con Google: " + error.message);
+}
+
+/* ===== EditHouse - Lógica principal ===== */
+function getNicheName(id) { const n = NICHES.find(x => x.id === id); return n ? n.name : (id || "Sin nicho"); }
+function getNicheIcon(id) { const n = NICHES.find(x => x.id === id); return n ? n.icon : "📁"; }
+function createAvatar(name) { return (name || "?").split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase(); }
+function nicheCount(id) { return EDITORES.filter(e => e.niche === id).length + CREADORES.filter(c => c.niche === id).length; }
+
+// ===== Estrellas =====
+function starsStaticHTML(avg) {
+  if (!avg) return "";
+  const full = Math.round(avg);
+  return `<span class="stars-static">${"★".repeat(full)}${"☆".repeat(5 - full)}</span>`;
+}
+function ratingBadgeHTML(e) {
+  return e.rating
+    ? `<span class="rating-summary">${starsStaticHTML(e.rating)} <strong>${e.rating}</strong> <span class="rating-count">(${e.ratingCount})</span></span>`
+    : `🆕 Nuevo`;
+}
+
+// ===== Redes sociales =====
+function socialLinksHTML(social) {
+  if (!social) return "";
+  const items = [
+    social.instagram ? { icon: "📸", label: "Instagram", url: social.instagram } : null,
+    social.tiktok ? { icon: "🎵", label: "TikTok", url: social.tiktok } : null,
+    social.youtube ? { icon: "▶️", label: "YouTube", url: social.youtube } : null,
+    social.twitter ? { icon: "🐦", label: "X / Twitter", url: social.twitter } : null,
+  ].filter(Boolean);
+  if (!items.length) return "";
+  return `<div class="social-links">${items.map(i => `<a class="social-link" href="${i.url}" target="_blank" rel="noopener">${i.icon} ${i.label}</a>`).join("")}</div>`;
+}
+
+// Devuelve el contenido del círculo de avatar: la foto real si existe, o las iniciales.
+function avatarInner(person, size) {
+  if (person && person.avatar) return `<img src="${person.avatar}" alt="${person.name}" />`;
+  return createAvatar(person ? person.name : "?");
+}
+function avatarStyle(person) {
+  return person && person.avatar ? `style="background:none;"` : "";
+}
+
+// ===== Preguntas frecuentes =====
+const FAQ = [
+  { q: "¿Cómo sé que un editor va a cumplir con mi brief?", a: "Cada editor tiene calificación de 1 a 5 estrellas basada en campañas anteriores, además de su portafolio y software declarado. Tú eliges a quién seleccionar entre todos los que se postulen." },
+  { q: "¿El presupuesto se reparte entre todos los que se postulan?", a: "No. Cualquier editor puede postularse, pero el presupuesto solo se asigna a los editores que tú selecciones porque cumplen con lo que pediste en el brief." },
+  { q: "¿Cómo se le paga a los editores?", a: "Desde EditHouse podrás pagar con Mercado Pago, Binance, tarjeta de crédito/débito, transferencia o Yappy/Banco General, según la región del editor seleccionado." },
+  { q: "¿Qué gano si me hago VIP como editor?", a: "Acceso a campañas más grandes y mejor pagadas, marcadas por el propio creador o empresa como campañas VIP, por una membresía mensual simbólica." },
+  { q: "¿Puedo trabajar desde cualquier país?", a: "Sí. EditHouse conecta creadores y empresas con editores a nivel mundial, sin importar dónde estés." },
+];
+
+function faqHTML() {
+  return FAQ.map((item, i) => `
+    <div class="faq-item">
+      <button type="button" class="faq-question" onclick="toggleFaq(${i})">
+        <span>${item.q}</span><span class="faq-caret" id="faq-caret-${i}">＋</span>
+      </button>
+      <div class="faq-answer" id="faq-answer-${i}">${item.a}</div>
+    </div>
+  `).join("");
+}
+
+function toggleFaq(i) {
+  const answer = document.getElementById(`faq-answer-${i}`);
+  const caret = document.getElementById(`faq-caret-${i}`);
+  const open = answer.classList.toggle("open");
+  caret.textContent = open ? "－" : "＋";
+}
+
+function nichesHTML() {
+  return NICHES.map(n => `
+    <a href="#/editores?nicho=${n.id}" class="niche-card">
+      <div class="niche-icon">${n.icon}</div>
+      <div class="niche-name">${n.name}</div>
+      <div class="niche-count">${nicheCount(n.id)} miembros</div>
+    </a>
+  `).join("");
+}
+
+function editorCardHTML(e) {
+  return `
+    <a href="#/perfil?tipo=editor&id=${e.id}" class="card">
+      <div class="card-media" ${e.avatar ? `style="background:linear-gradient(135deg,#1e1b4b,#312e81) url('${e.avatar}') center/cover no-repeat;"` : ""}>
+        ${e.avatar ? "" : getNicheIcon(e.niche)}
+        <span class="badge">${getNicheName(e.niche)}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${e.name}</div>
+        <div class="card-meta">
+          <span>${ratingBadgeHTML(e)}</span>
+          <span>• ${e.jobs ? `${e.jobs} trabajos` : "Sin trabajos aún"}</span>
+        </div>
+        <p class="card-desc">${e.bio}</p>
+        <div class="tags">${e.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+        <div class="card-footer">
+          <span class="price">${e.rate}</span>
+          <span class="badge-status ${e.available ? "available" : "busy"}">${e.available ? "● Disponible" : "● Ocupado"}</span>
+        </div>
+      </div>
+    </a>
+  `;
+}
+
+function featuredEditorCardHTML(e) {
+  return `
+    <a href="#/perfil?tipo=editor&id=${e.id}" class="card">
+      <div class="card-media" ${e.avatar ? `style="background:linear-gradient(135deg,#1e1b4b,#312e81) url('${e.avatar}') center/cover no-repeat;"` : ""}>
+        ${e.avatar ? "" : getNicheIcon(e.niche)}
+        <span class="badge">${getNicheName(e.niche)}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${e.name}</div>
+        <div class="card-meta">
+          <span>${ratingBadgeHTML(e)}</span>
+          <span>• ${e.jobs ? `${e.jobs} trabajos` : "Sin trabajos aún"}</span>
+        </div>
+        <div class="tags">${e.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+        <div class="card-footer">
+          <span class="price">${e.rate}</span>
+          <span class="badge-status ${e.available ? "available" : "busy"}">${e.available ? "● Disponible" : "● Ocupado"}</span>
+        </div>
+      </div>
+    </a>
+  `;
+}
+
+function creadorCardHTML(c) {
+  return `
+    <a href="#/perfil?tipo=creador&id=${c.id}" class="card">
+      <div class="card-media" style="background:${c.avatar ? `linear-gradient(135deg,#312e81,#1e1b4b) url('${c.avatar}') center/cover no-repeat` : "linear-gradient(135deg,#312e81,#1e1b4b)"};">
+        ${c.avatar ? "" : getNicheIcon(c.niche)}
+        <span class="badge">${getNicheName(c.niche)}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${c.name}</div>
+        <div class="card-meta">
+          <span>${c.followers || "🆕 Nuevo en EditHouse"}</span>
+          <span>• ${c.needs ? c.needs.length : 0} video(s) por editar</span>
+        </div>
+        <p class="card-desc">${c.bio}</p>
+        <div class="tags">${(c.tags || []).map(t => `<span class="tag">${t}</span>`).join("")}</div>
+      </div>
+    </a>
+  `;
+}
+
+function postulantesCount(pubId) { return POSTULACIONES.filter(x => x.publicacionId === pubId).length; }
+
+function publicacionCardHTML(p) {
+  const plataformasHTML = (p.platforms || []).map(id => {
+    const plat = PLATAFORMAS.find(x => x.id === id);
+    return plat ? `<span class="tag">${plat.icon} ${plat.name}</span>` : "";
+  }).join("");
+  return `
+    <a href="#/campana-detalle?id=${p.id}" class="card">
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+          <div class="card-title">${p.title} ${p.isVip ? `<span class="vip-badge">⭐ VIP</span>` : ""}</div>
+          <span class="tag">${p.type === "busca" ? "Brief abierto" : "Ofrece servicio"}</span>
+        </div>
+        <div class="card-meta">
+          <span>${getNicheIcon(p.niche)} ${getNicheName(p.niche)}</span>
+          <span>• ${p.deadline}</span>
+          ${p.type === "busca" ? `<span>• 👥 ${postulantesCount(p.id)} postulados / ${p.editorsNeeded || 1} buscados</span>` : ""}
+        </div>
+        <p class="card-desc">${p.description}</p>
+        <div class="tags">${plataformasHTML}${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+        <div class="card-footer">
+          <div class="user-info">
+            <div class="avatar avatar-sm">${createAvatar(p.author)}</div>
+            <div>
+              <div class="user-name">${p.author}</div>
+              <div class="user-role">${p.authorRole}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="price">${p.budget}</div>
+            <span class="btn btn-primary btn-sm mt-2">Ver brief</span>
+          </div>
+        </div>
+      </div>
+    </a>
+  `;
+}
+
+/* ===== Páginas ===== */
+function pageHome() {
+  return `
+    <section class="hero">
+      <div class="hero-badge">🎬 La casa de los editores y creadores</div>
+      <h1>Conecta con el editor<br><span class="highlight">perfecto para tu nicho</span></h1>
+      <p>EditHouse une creadores de contenido con editores especializados. Publica tu proyecto, explora portafolios y encuentra el match ideal.</p>
+      <div class="hero-ctas">
+        <a href="#/campana" class="btn btn-primary btn-lg">Explorar Campaña</a>
+        <a href="#/editores" class="btn btn-outline btn-lg">Ver Editores</a>
+      </div>
+      <div class="trust-row">
+        <span>📋 Briefs claros, no ideas sueltas</span>
+        <span>🎯 Selección curada, no orden de llegada</span>
+        <span>💸 Presupuesto reservado para los elegidos</span>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-value">${EDITORES.length}</div><div class="stat-label">Editores activos</div></div>
+        <div class="stat"><div class="stat-value">${CREADORES.length}</div><div class="stat-label">Creadores</div></div>
+        <div class="stat"><div class="stat-value">${NICHES.length}</div><div class="stat-label">Nichos principales</div></div>
+      </div>
+    </section>
+
+    <section class="banner">
+      <div class="banner-inner">
+        <div class="banner-text">
+          <h2>Del clip crudo al video listo para publicar</h2>
+          <p>Miles de creadores no tienen tiempo de editar. Miles de editores buscan proyectos constantes. EditHouse los pone en la misma sala.</p>
+          <a href="#" class="btn btn-primary" onclick="openAuthModal(); return false;">Crear mi perfil gratis</a>
+        </div>
+        <div class="banner-art">
+          <svg viewBox="0 0 380 220" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#8b5cf6"/>
+                <stop offset="100%" stop-color="#6d28d9"/>
+              </linearGradient>
+            </defs>
+            <circle cx="90" cy="110" r="70" fill="url(#bg1)" opacity="0.18"/>
+            <circle cx="300" cy="80" r="55" fill="url(#bg1)" opacity="0.14"/>
+            <rect x="35" y="65" width="110" height="80" rx="14" fill="#1a1a24" stroke="#8b5cf6" stroke-width="2"/>
+            <circle cx="90" cy="105" r="22" fill="none" stroke="#a78bfa" stroke-width="4"/>
+            <circle cx="90" cy="105" r="10" fill="#a78bfa"/>
+            <rect x="70" y="70" width="40" height="10" rx="4" fill="#8b5cf6"/>
+            <rect x="235" y="60" width="110" height="90" rx="14" fill="#1a1a24" stroke="#8b5cf6" stroke-width="2"/>
+            <path d="M255 90 l20 20 l40 -45" fill="none" stroke="#a78bfa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="255" y="120" width="70" height="8" rx="4" fill="#6d28d9"/>
+            <path d="M150 105 C180 105, 195 90, 230 95" fill="none" stroke="#a78bfa" stroke-width="3" stroke-dasharray="6 6"/>
+            <circle cx="230" cy="95" r="5" fill="#a78bfa"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Explora por nicho</h2>
+          <p class="section-subtitle">Editores especializados en lo que tú creas</p>
+        </div>
+      </div>
+      <div class="niches-grid">${nichesHTML()}</div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Cómo funciona para cada lado</h2>
+          <p class="section-subtitle">Un camino para quien necesita editar, otro para quien edita</p>
+        </div>
+      </div>
+      <div class="dual-flow">
+        <div class="flow-col">
+          <div class="flow-col-title">🎥 Para creadores y empresas</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-number">1</div>
+              <h3>Organiza tu material en carpetas</h3>
+              <p>Sube el contenido crudo en carpetas por proyecto, con las referencias que quieras que el editor siga.</p>
+            </div>
+            <div class="step">
+              <div class="step-number">2</div>
+              <h3>Publica un brief, no una idea suelta</h3>
+              <p>Define objetivo, plataforma destino, estilo, entregables y presupuesto. Nada ambiguo.</p>
+            </div>
+            <div class="step">
+              <div class="step-number">3</div>
+              <h3>Elige a quién le pagas</h3>
+              <p>Revisa a todos los postulantes, su calificación y su especialidad, y selecciona solo a los que cumplen.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flow-col">
+          <div class="flow-col-title">✂️ Para editores</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-number">1</div>
+              <h3>Muestra lo que sabes hacer</h3>
+              <p>Portafolio, software que dominas y estilo de edición — así te encuentran por talento, no por seguidores.</p>
+            </div>
+            <div class="step">
+              <div class="step-number">2</div>
+              <h3>Postúlate al brief que te queda</h3>
+              <p>Sin perseguir clientes ni negociar por chat: el brief ya dice qué se necesita y cuánto paga.</p>
+            </div>
+            <div class="step">
+              <div class="step-number">3</div>
+              <h3>Trabaja y suma reputación</h3>
+              <p>Si te seleccionan, cobras tu parte del presupuesto y quedas calificado para futuras campañas más grandes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="illustration-row">
+        <div class="illustration-card">
+          <div class="illustration-media">
+            <svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="140" fill="#1e1b4b"/>
+              <circle cx="100" cy="55" r="26" fill="#312e81" stroke="#a78bfa" stroke-width="2"/>
+              <circle cx="100" cy="47" r="10" fill="#a78bfa"/>
+              <path d="M78 78 q22 -16 44 0" fill="none" stroke="#a78bfa" stroke-width="3"/>
+              <rect x="60" y="100" width="80" height="10" rx="5" fill="#8b5cf6" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="illustration-caption">Crea tu perfil con foto y portafolio</div>
+        </div>
+        <div class="illustration-card">
+          <div class="illustration-media">
+            <svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="140" fill="#1e1b4b"/>
+              <rect x="55" y="35" width="90" height="70" rx="8" fill="#312e81" stroke="#a78bfa" stroke-width="2"/>
+              <rect x="68" y="50" width="64" height="8" rx="4" fill="#8b5cf6"/>
+              <rect x="68" y="66" width="44" height="8" rx="4" fill="#6d28d9"/>
+              <rect x="68" y="82" width="54" height="8" rx="4" fill="#6d28d9"/>
+            </svg>
+          </div>
+          <div class="illustration-caption">Publica tu proyecto o tus servicios</div>
+        </div>
+        <div class="illustration-card">
+          <div class="illustration-media">
+            <svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+              <rect width="200" height="140" fill="#1e1b4b"/>
+              <circle cx="70" cy="70" r="20" fill="#312e81" stroke="#a78bfa" stroke-width="2"/>
+              <circle cx="130" cy="70" r="20" fill="#312e81" stroke="#a78bfa" stroke-width="2"/>
+              <path d="M90 70 h20" stroke="#a78bfa" stroke-width="3" stroke-dasharray="4 4"/>
+              <path d="M62 64 l6 6 l10 -12" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+              <path d="M122 64 l6 6 l10 -12" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="illustration-caption">Conecta y colabora directamente</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Editores destacados</h2>
+          <p class="section-subtitle">Profesionales listos para tu próximo proyecto</p>
+        </div>
+        <a href="#/editores" class="btn btn-outline btn-sm">Ver todos →</a>
+      </div>
+      <div class="cards-grid">${
+        EDITORES.length
+          ? EDITORES.slice(0, 4).map(featuredEditorCardHTML).join("")
+          : `<div class="empty-state">
+              <div class="empty-icon">🎬</div>
+              <h3>Todavía no hay editores registrados</h3>
+              <p>Sé el primero en crear tu perfil y aparecer aquí.</p>
+              <a href="#" class="btn btn-primary btn-sm" onclick="openAuthModal(); return false;">Crear perfil gratis</a>
+            </div>`
+      }</div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Preguntas frecuentes</h2>
+          <p class="section-subtitle">Lo que más preguntan creadores, empresas y editores</p>
+        </div>
+      </div>
+      <div class="faq-list">${faqHTML()}</div>
+    </section>
+
+    <section class="section text-center" style="padding-bottom: 80px;">
+      <h2 class="section-title" style="margin-bottom: 12px;">¿Listo para encontrar tu match?</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 28px; max-width: 480px; margin-left: auto; margin-right: auto;">
+        Únete a EditHouse y conecta con profesionales de tu nicho hoy mismo.
+      </p>
+      <div class="hero-ctas">
+        <a href="#" class="btn btn-primary btn-lg" onclick="openAuthModal(); return false;">Crear perfil gratis</a>
+        <a href="#/campana" class="btn btn-outline btn-lg">Ver campaña</a>
+      </div>
+    </section>
+  `;
+}
+
+function pageCampana() {
+  return `
+    <section class="section" style="padding-top: 40px;">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Campaña</h1>
+          <p class="section-subtitle">Publicaciones de creadores buscando editores y editores ofreciendo servicios</p>
+        </div>
+        <a href="#/publicar" class="btn btn-primary">+ Nueva publicación</a>
+      </div>
+
+      <div class="filters-bar">
+        <div class="search-box">
+          <span class="search-box-icon">🔍</span>
+          <input type="text" id="campana-search" placeholder="Buscar por título, autor o etiqueta..." />
+        </div>
+      </div>
+      <div class="filters-bar">
+        <div class="filter-group" id="filter-tipo">
+          <button class="filter-btn active" data-tipo="all">Todos</button>
+          <button class="filter-btn" data-tipo="busca">Buscan editor</button>
+          <button class="filter-btn" data-tipo="ofrece">Ofrecen servicio</button>
+        </div>
+        <div class="filter-group" id="filter-nicho">
+          <button class="filter-btn active" data-nicho="all">Todos los nichos</button>
+          <button class="filter-btn" data-nicho="gaming">🎮 Gaming</button>
+          <button class="filter-btn" data-nicho="lifestyle">✨ Lifestyle</button>
+          <button class="filter-btn" data-nicho="educacion">📚 Educación</button>
+          <button class="filter-btn" data-nicho="finanzas">💰 Finanzas</button>
+          <button class="filter-btn" data-nicho="fitness">💪 Fitness</button>
+          <button class="filter-btn" data-nicho="belleza">💄 Belleza</button>
+        </div>
+      </div>
+
+      <div class="cards-grid" id="publicaciones-grid"></div>
+    </section>
+  `;
+}
+
+function pageEditores() {
+  return `
+    <section class="section" style="padding-top: 40px;">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Editores especializados</h1>
+          <p class="section-subtitle">Encuentra el editor ideal según tu nicho</p>
+        </div>
+      </div>
+      <div class="filters-bar">
+        <div class="search-box">
+          <span class="search-box-icon">🔍</span>
+          <input type="text" id="editores-search" placeholder="Buscar editor por nombre o especialidad..." />
+        </div>
+      </div>
+      <div class="filters-bar">
+        <div class="filter-group" id="filter-nicho-editores">
+          <button class="filter-btn" data-nicho="all">Todos</button>
+          <button class="filter-btn" data-nicho="gaming">🎮 Gaming</button>
+          <button class="filter-btn" data-nicho="lifestyle">✨ Lifestyle</button>
+          <button class="filter-btn" data-nicho="educacion">📚 Educación</button>
+          <button class="filter-btn" data-nicho="finanzas">💰 Finanzas</button>
+          <button class="filter-btn" data-nicho="fitness">💪 Fitness</button>
+          <button class="filter-btn" data-nicho="belleza">💄 Belleza</button>
+          <button class="filter-btn" data-nicho="humor">😂 Humor</button>
+          <button class="filter-btn" data-nicho="tech">💻 Tech</button>
+        </div>
+      </div>
+      <div class="cards-grid" id="editores-grid"></div>
+    </section>
+  `;
+}
+
+function pageCreadores() {
+  return `
+    <section class="section" style="padding-top: 40px;">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Creadores de contenido</h1>
+          <p class="section-subtitle">Creadores que buscan editores para sus proyectos</p>
+        </div>
+      </div>
+      <div class="cards-grid" id="creadores-grid">${
+        CREADORES.length
+          ? CREADORES.map(creadorCardHTML).join("")
+          : `<div class="empty-state">
+              <div class="empty-icon">🎥</div>
+              <h3>Aún no hay creadores registrados</h3>
+              <p>¿Eres creador de contenido? Crea tu perfil y sube previews de lo que quieres editar.</p>
+              <a href="#" class="btn btn-primary btn-sm" onclick="openAuthModal(); return false;">Crear perfil gratis</a>
+            </div>`
+      }</div>
+    </section>
+  `;
+}
+
+function pagePublicar() {
+  const misCarpetas = currentUser ? CARPETAS.filter(c => c.profileId === currentUser.id) : [];
+  return `
+    <section class="section" style="padding-top: 40px;">
+      <div class="section-header" style="justify-content: center; text-align: center;">
+        <div>
+          <h1 class="section-title">Crear publicación</h1>
+          <p class="section-subtitle">Un brief claro consigue mejores editores que una idea suelta</p>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <form id="publicar-form">
+          <div class="form-group">
+            <label>Tipo de publicación</label>
+            <select id="tipo" required>
+              <option value="">Selecciona...</option>
+              <option value="busca">Busco editores para un brief (soy creador/empresa)</option>
+              <option value="ofrece">Ofrezco servicios de edición (soy editor)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tu nombre</label>
+            <input type="text" id="pub-nombre" placeholder="Ej: Tu nombre" required />
+          </div>
+
+          <div class="form-group">
+            <label>Título</label>
+            <input type="text" id="pub-titulo" placeholder="Ej: Necesito editor para vlog de viaje" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nicho</label>
+              <select id="pub-nicho" required>
+                <option value="">Selecciona nicho...</option>
+                <option value="gaming">Gaming</option>
+                <option value="lifestyle">Lifestyle</option>
+                <option value="educacion">Educación</option>
+                <option value="finanzas">Finanzas</option>
+                <option value="fitness">Fitness</option>
+                <option value="humor">Humor</option>
+                <option value="tech">Tech</option>
+                <option value="belleza">Belleza</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Presupuesto total</label>
+              <input type="text" id="pub-presupuesto" placeholder="Ej: $300 para repartir entre seleccionados" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Descripción</label>
+            <textarea id="pub-descripcion" placeholder="Describe el proyecto, estilo que buscas, duración del material, plazos, etc." required></textarea>
+          </div>
+
+          <div id="brief-fields">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Objetivo de la campaña</label>
+                <select id="pub-objetivo">
+                  <option value="">Selecciona...</option>
+                  ${OBJETIVOS.map(o => `<option value="${o.id}">${o.name}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Estilo de edición deseado</label>
+                <select id="pub-estilo">
+                  <option value="">Selecciona...</option>
+                  ${SKILLS.map(s => `<option value="${s}">${s}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Plataforma(s) destino</label>
+              <div class="skills-picker">
+                ${PLATAFORMAS.map(p => `<label class="skill-chip"><input type="checkbox" name="pub-plataforma" value="${p.id}" /> ${p.icon} ${p.name}</label>`).join("")}
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Entregables esperados</label>
+              <input type="text" id="pub-entregables" placeholder="Ej: 3 reels verticales de 30-60s con subtítulos" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Carpeta con el material a editar</label>
+                <select id="pub-carpeta">
+                  <option value="">${misCarpetas.length ? "Selecciona una carpeta..." : "No tienes carpetas creadas todavía"}</option>
+                  ${misCarpetas.map(c => `<option value="${c.id}">${c.name} (${c.items.length} archivo(s))</option>`).join("")}
+                </select>
+                <div class="field-hint">${misCarpetas.length ? "" : `Crea una desde <a href="#/perfil?tipo=creador&id=${currentUser ? currentUser.id : ""}" style="color:var(--purple-light);">tu perfil</a> antes de publicar.`}</div>
+              </div>
+              <div class="form-group">
+                <label>Editores que necesitas seleccionar</label>
+                <input type="number" id="pub-editores-necesarios" min="1" value="1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Plazo / Disponibilidad</label>
+            <input type="text" id="pub-plazo" placeholder="Ej: 5 días, recurrente, disponible ahora" />
+          </div>
+
+          <div class="form-group">
+            <label>Etiquetas (separadas por coma)</label>
+            <input type="text" id="pub-etiquetas" placeholder="Ej: Vlog, Color Grading, Highlights" />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Publicar en la Campaña</button>
+        </form>
+      </div>
+    </section>
+  `;
+}
+
+function pageCampanaDetalle(id) {
+  const p = PUBLICACIONES.find(x => x.id === id);
+  if (!p) {
+    return `<div class="section text-center" style="padding-top:80px;">
+      <div class="empty-state" style="border:none;">
+        <div class="empty-icon">📭</div>
+        <h3>No encontramos esa publicación</h3>
+        <a href="#/campana" class="btn btn-primary btn-sm">Volver a Campaña</a>
+      </div>
+    </div>`;
+  }
+
+  const esDueño = currentUser && currentUser.id === p.authorId;
+  const carpeta = p.carpetaId ? CARPETAS.find(c => c.id === p.carpetaId) : null;
+  const postulaciones = POSTULACIONES.filter(x => x.publicacionId === p.id);
+  const yaPostulado = currentUser ? postulaciones.some(x => x.editorId === currentUser.id) : false;
+  const esEditorNoVip = currentUser && currentUser.accountRole === "editor" && !currentUser.isVip;
+  const bloqueadaPorVip = p.isVip && esEditorNoVip;
+  const puedePostular = p.type === "busca" && currentUser && currentUser.accountRole === "editor" && !esDueño;
+
+  const plataformasHTML = (p.platforms || []).map(id => {
+    const plat = PLATAFORMAS.find(x => x.id === id);
+    return plat ? `<span class="tag">${plat.icon} ${plat.name}</span>` : "";
+  }).join("");
+  const objetivoName = p.objective ? (OBJETIVOS.find(o => o.id === p.objective)?.name || p.objective) : null;
+
+  return `
+    <section class="section" style="padding-top:40px;">
+      <a href="#/campana" class="field-hint" style="display:inline-block;margin-bottom:16px;">‹ Volver a Campaña</a>
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">${p.title} ${p.isVip ? `<span class="vip-badge">⭐ VIP</span>` : ""}</h1>
+          <p class="section-subtitle">${getNicheIcon(p.niche)} ${getNicheName(p.niche)} · Publicado por ${p.author}</p>
+        </div>
+        <div style="text-align:right;">
+          <div class="price" style="font-size:1.3rem;">${p.budget}</div>
+          <div class="field-hint">${p.deadline} ${p.type === "busca" ? (p.funded ? "· 💰 Fondeada" : "· Sin fondear aún") : ""}</div>
+        </div>
+      </div>
+
+      <div class="form-card" style="max-width:820px;margin:0 0 28px;">
+        <p style="margin-bottom:16px;color:var(--text-secondary);">${p.description}</p>
+        ${p.type === "busca" ? `
+          <div class="form-row" style="margin-bottom:16px;">
+            ${objetivoName ? `<div><strong>🎯 Objetivo</strong><p class="field-hint">${objetivoName}</p></div>` : ""}
+            ${p.style ? `<div><strong>🎨 Estilo</strong><p class="field-hint">${p.style}</p></div>` : ""}
+          </div>
+          ${p.deliverables ? `<div style="margin-bottom:16px;"><strong>📦 Entregables</strong><p class="field-hint">${p.deliverables}</p></div>` : ""}
+          ${plataformasHTML ? `<div style="margin-bottom:16px;"><strong>Plataformas destino</strong><div class="tags mt-2">${plataformasHTML}</div></div>` : ""}
+          <div style="margin-bottom:8px;"><strong>👥 Editores buscados:</strong> ${p.editorsNeeded || 1}</div>
+          ${carpeta ? `<div><strong>📁 Material:</strong> carpeta "${carpeta.name}" (${carpeta.items.length} archivo(s))</div>` : `<div class="field-hint">Sin carpeta de material vinculada.</div>`}
+        ` : ""}
+        <div class="tags mt-4">${p.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+      </div>
+
+      ${esDueño && p.type === "busca" ? `
+        <div class="form-card" style="max-width:820px;margin:0 0 28px;display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="toggleCampanaVip('${p.id}', ${!p.isVip})">${p.isVip ? "Quitar de VIP" : "⭐ Marcar como campaña VIP"}</button>
+          ${!p.funded ? `<button class="btn btn-primary btn-sm" onclick="openFundModal('${p.id}', '${p.budget.replace(/'/g, "\\'")}')">Fondear presupuesto</button>` : `<span class="field-hint" style="align-self:center;">💰 Presupuesto fondeado</span>`}
+        </div>
+      ` : ""}
+
+      ${puedePostular ? `
+        <div class="form-card" style="max-width:820px;margin:0 0 28px;">
+          ${yaPostulado
+            ? `<p style="color:var(--purple-light);font-weight:600;">✓ Ya te postulaste a este brief. El creador revisará tu postulación.</p>`
+            : bloqueadaPorVip
+              ? `<p style="margin-bottom:12px;">⭐ Esta campaña es solo para editores VIP.</p><button class="btn btn-primary" onclick="openVipModal()">Hazte VIP por ${VIP_PRICE}</button>`
+              : `<button class="btn btn-primary btn-lg" onclick="openApplyModal('${p.id}', '${p.title.replace(/'/g, "\\'")}')">Postularme a este brief</button>`}
+        </div>
+      ` : ""}
+
+      ${p.type === "busca" ? `
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Postulantes (${postulaciones.length})</h2>
+            <p class="section-subtitle">${esDueño ? "Selecciona a los editores que cumplan lo que pediste" : "Editores que ya se postularon a este brief"}</p>
+          </div>
+        </div>
+        <div class="cards-grid">${
+          postulaciones.length
+            ? postulaciones.map(post => postulacionCardHTML(post, esDueño)).join("")
+            : `<div class="empty-state"><div class="empty-icon">🕓</div><h3>Todavía no hay postulantes</h3></div>`
+        }</div>
+      ` : ""}
+    </section>
+  `;
+}
+
+function postulacionCardHTML(post, esDueño) {
+  const editor = EDITORES.find(e => e.id === post.editorId);
+  if (!editor) return "";
+  const statusLabel = { pendiente: "🕓 Pendiente", seleccionado: "✅ Seleccionado", rechazado: "✕ No seleccionado" }[post.status] || post.status;
+  return `
+    <div class="card">
+      <div class="card-body">
+        <div class="user-info mb-4">
+          <div class="avatar" ${avatarStyle(editor)}>${avatarInner(editor)}</div>
+          <div>
+            <div class="user-name">${editor.name}</div>
+            <div class="user-role">${ratingBadgeHTML(editor)}</div>
+          </div>
+        </div>
+        <div class="tags">${(editor.skills || []).slice(0, 4).map(s => `<span class="tag">${s}</span>`).join("")}</div>
+        ${post.mensaje ? `<p class="card-desc mt-2">"${post.mensaje}"</p>` : ""}
+        <div class="card-footer">
+          <span class="badge-status ${post.status === "seleccionado" ? "available" : post.status === "rechazado" ? "busy" : ""}">${statusLabel}</span>
+          <a href="#/perfil?tipo=editor&id=${editor.id}" class="field-hint">Ver perfil →</a>
+        </div>
+        ${esDueño && post.status === "pendiente" ? `
+          <div class="modal-actions" style="justify-content:stretch;margin-top:12px;">
+            <button class="btn btn-outline btn-sm" style="flex:1;" onclick="updatePostulacionStatus('${post.id}', 'rechazado')">Rechazar</button>
+            <button class="btn btn-primary btn-sm" style="flex:1;" onclick="updatePostulacionStatus('${post.id}', 'seleccionado')">Seleccionar</button>
+          </div>
+        ` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function openApplyModal(pubId, pubTitle) {
+  if (!currentUser) { showToast("Inicia sesión para postularte."); openAuthModal(); return; }
+  openModal(`
+    <h3>Postularte a "${pubTitle}"</h3>
+    <p class="modal-sub">Cuéntale al creador por qué eres el editor indicado para este brief.</p>
+    <textarea id="eh-modal-message" placeholder="Tu enfoque, tiempo estimado, ejemplos relevantes de tu portafolio..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitApply('${pubId}')">Enviar postulación</button>
+    </div>
+  `);
+}
+
+async function submitApply(pubId) {
+  const mensaje = document.getElementById("eh-modal-message")?.value.trim() || null;
+  if (!requireDB()) return;
+
+  const { error } = await supabaseClient.from("postulaciones").insert({
+    publicacion_id: pubId, editor_id: currentUser.id, mensaje,
+  });
+  if (error) { showToast("No se pudo enviar tu postulación: " + error.message); return; }
+
+  await loadAllData();
+  closeModal();
+  showToast("✅ ¡Postulación enviada!");
+  render();
+}
+
+async function updatePostulacionStatus(postId, status) {
+  if (!requireDB()) return;
+  const { error } = await supabaseClient.from("postulaciones").update({ status }).eq("id", postId);
+  if (error) { showToast("No se pudo actualizar: " + error.message); return; }
+  await loadAllData();
+  showToast(status === "seleccionado" ? "✅ Editor seleccionado" : "Editor no seleccionado");
+  render();
+}
+
+/* ===== Panel de Administrador ===== */
+function pageAdmin() {
+  if (!currentUser || !currentUser.isAdmin) {
+    return `<div class="section text-center" style="padding-top:80px;">
+      <div class="empty-state" style="border:none;">
+        <div class="empty-icon">🔒</div>
+        <h3>Acceso solo para administradores</h3>
+        <p class="field-hint">Si crees que deberías tener acceso, pide a otro admin que marque tu cuenta con "is_admin = true" en Supabase.</p>
+        <a href="#/" class="btn btn-primary btn-sm">Volver al inicio</a>
+      </div>
+    </div>`;
+  }
+
+  const pagosPendientes = PAGOS.filter(p => p.status === "pendiente");
+  const totalEstrellas = CALIFICACIONES.reduce((s, c) => s + c.estrellas, 0);
+  const ratingGlobal = CALIFICACIONES.length ? Math.round((totalEstrellas / CALIFICACIONES.length) * 10) / 10 : "—";
+  const vipCount = EDITORES.filter(e => e.isVip).length;
+
+  return `
+    <section class="section" style="padding-top:40px;">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Panel de administrador</h1>
+          <p class="section-subtitle">Todo lo que pasa en EditHouse, en un solo lugar</p>
+        </div>
+      </div>
+
+      <div class="hero-stats" style="justify-content:flex-start;gap:32px;margin-bottom:40px;">
+        <div class="stat"><div class="stat-value">${EDITORES.length}</div><div class="stat-label">Editores</div></div>
+        <div class="stat"><div class="stat-value">${CREADORES.length}</div><div class="stat-label">Creadores/Empresas</div></div>
+        <div class="stat"><div class="stat-value">${PUBLICACIONES.length}</div><div class="stat-label">Campañas</div></div>
+        <div class="stat"><div class="stat-value">${POSTULACIONES.length}</div><div class="stat-label">Postulaciones</div></div>
+        <div class="stat"><div class="stat-value">${vipCount}</div><div class="stat-label">Editores VIP</div></div>
+        <div class="stat"><div class="stat-value">${ratingGlobal}</div><div class="stat-label">Calificación global</div></div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Pagos pendientes de confirmar (${pagosPendientes.length})</h2>
+          <p class="section-subtitle">VIP y fondeo de campañas pagados fuera de la plataforma</p>
+        </div>
+      </div>
+      <div class="cards-grid" style="margin-bottom:40px;">
+        ${pagosPendientes.length ? pagosPendientes.map(pagoCardHTML).join("") : `<div class="empty-state"><div class="empty-icon">✅</div><h3>No hay pagos pendientes</h3></div>`}
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Campañas (${PUBLICACIONES.filter(p => p.type === "busca").length})</h2>
+          <p class="section-subtitle">Marca o quita el estado VIP de cualquier campaña</p>
+        </div>
+      </div>
+      <div class="cards-grid" style="margin-bottom:40px;">
+        ${PUBLICACIONES.filter(p => p.type === "busca").map(adminCampanaCardHTML).join("")}
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Editores (${EDITORES.length})</h2>
+          <p class="section-subtitle">Estado VIP de cada editor registrado</p>
+        </div>
+      </div>
+      <div class="cards-grid">
+        ${EDITORES.map(adminEditorCardHTML).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function pagoCardHTML(pago) {
+  const usuario = EDITORES.find(e => e.id === pago.profileId) || CREADORES.find(c => c.id === pago.profileId);
+  const label = pago.tipo === "vip" ? "Membresía VIP" : "Fondeo de campaña";
+  return `
+    <div class="card">
+      <div class="card-body">
+        <div class="card-title">${label}</div>
+        <div class="card-meta"><span>${usuario ? usuario.name : "Usuario"}</span> <span>• ${pago.metodo}</span></div>
+        <p class="card-desc">Monto: ${pago.monto || "—"}</p>
+        <div class="modal-actions" style="justify-content:stretch;">
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="rechazarPago('${pago.id}')">Rechazar</button>
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="confirmarPago('${pago.id}')">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function adminCampanaCardHTML(p) {
+  return `
+    <div class="card">
+      <div class="card-body">
+        <div class="card-title">${p.title} ${p.isVip ? `<span class="vip-badge">⭐ VIP</span>` : ""}</div>
+        <div class="card-meta"><span>${p.author}</span> <span>• ${p.budget}</span> <span>• ${p.funded ? "💰 Fondeada" : "Sin fondear"}</span></div>
+        <div class="modal-actions" style="justify-content:stretch;">
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="toggleCampanaVip('${p.id}', ${!p.isVip})">${p.isVip ? "Quitar VIP" : "Marcar VIP"}</button>
+          <a href="#/campana-detalle?id=${p.id}" class="btn btn-primary btn-sm" style="flex:1;text-align:center;">Ver</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function adminEditorCardHTML(e) {
+  return `
+    <div class="card">
+      <div class="card-body">
+        <div class="user-info mb-4">
+          <div class="avatar" ${avatarStyle(e)}>${avatarInner(e)}</div>
+          <div>
+            <div class="user-name">${e.name} ${e.isVip ? `<span class="vip-badge">⭐ VIP</span>` : ""}</div>
+            <div class="user-role">${ratingBadgeHTML(e)}</div>
+          </div>
+        </div>
+        <button class="btn ${e.isVip ? "btn-outline" : "btn-primary"} btn-sm" style="width:100%;" onclick="adminToggleVip('${e.id}', ${!e.isVip})">${e.isVip ? "Quitar VIP" : "Activar VIP"}</button>
+      </div>
+    </div>
+  `;
+}
+
+async function adminToggleVip(editorId, nuevoValor) {
+  if (!requireDB()) return;
+  const { error } = await supabaseClient.from("profiles").update({ is_vip: nuevoValor }).eq("id", editorId);
+  if (error) { showToast("No se pudo actualizar: " + error.message); return; }
+  await loadAllData();
+  showToast(nuevoValor ? "Editor activado como VIP" : "VIP quitado");
+  render();
+}
+
+function emptyProfilePage(mensaje) {
+  return `
+    <div class="section text-center" style="padding-top: 80px;">
+      <div class="empty-state" style="border:none;">
+        <div class="empty-icon">🙈</div>
+        <h3>${mensaje}</h3>
+        <p>Crea tu perfil para empezar a aparecer en EditHouse.</p>
+        <a href="#" class="btn btn-primary btn-sm" onclick="openAuthModal(); return false;">Crear perfil gratis</a>
+      </div>
+    </div>
+  `;
+}
+
+// Miniatura de un trabajo del portafolio de un editor (imagen o video), con aviso de que es solo vista previa.
+function previewThumbHTML(p) {
+  const media = p.kind === "video"
+    ? `<video src="${p.url}" muted></video>`
+    : `<img src="${p.url}" alt="${p.title}" />`;
+  return `
+    <div class="portfolio-item">
+      <div class="portfolio-thumb" style="height:150px;padding:0;">${p.url ? media : "🎬"}</div>
+      <div class="portfolio-body">
+        <h4>${p.title}</h4>
+        <p>Trabajo de portafolio${p.url ? " · Vista previa" : ""}</p>
+      </div>
+    </div>
+  `;
+}
+
+// Miniatura de un video que un creador quiere que le editen, con botón para enviar propuesta.
+function needThumbHTML(n, ownerId, ownerName) {
+  const media = n.kind === "video"
+    ? `<video src="${n.url}" muted></video>`
+    : (n.url ? `<img src="${n.url}" alt="${n.title}" />` : "");
+  return `
+    <div class="portfolio-item">
+      <div class="portfolio-thumb" style="height:150px;padding:0;">${n.url ? media : "🎬"}</div>
+      <div class="portfolio-body">
+        <h4>${n.title}</h4>
+        <p><span class="badge-status available">${n.status}</span>${n.url ? " · Vista previa" : ""}</p>
+        <button class="btn btn-primary btn-sm mt-2" style="width:100%;" onclick="openProposalModal('${n.title.replace(/'/g, "\\'")}', '${ownerId}', '${ownerName.replace(/'/g, "\\'")}')">Enviar propuesta</button>
+      </div>
+    </div>
+  `;
+}
+
+function pagePerfil(params) {
+  const tipo = params.get("tipo") || "editor";
+  const id = params.get("id");
+
+  if (tipo === "editor") {
+    const e = EDITORES.find(x => x.id === id);
+    if (!e) return emptyProfilePage("Aún no hay editores registrados");
+    return `
+      <div class="profile-header">
+        <div class="profile-header-inner">
+          <div class="avatar avatar-lg" ${avatarStyle(e)}>${avatarInner(e)}</div>
+          <div class="profile-info">
+            <h1>${e.name}</h1>
+            <div class="profile-role">${e.role} · ${getNicheIcon(e.niche)} ${getNicheName(e.niche)}</div>
+            <p class="profile-bio">${e.bio}</p>
+            <div class="tags">${e.tags.map(t => `<span class="tag">${t}</span>`).join("")}${(e.skills || []).map(s => `<span class="tag">${s}</span>`).join("")}</div>
+            ${socialLinksHTML(e.social)}
+            <div class="profile-stats">
+              <div class="profile-stat"><strong>${e.rating ? `⭐ ${e.rating}` : "🆕"}</strong><span>Valoración${e.ratingCount ? ` (${e.ratingCount})` : ""}</span></div>
+              <div class="profile-stat"><strong>${e.jobs || 0}</strong><span>Trabajos</span></div>
+              <div class="profile-stat"><strong>${e.rate}</strong><span>Tarifa</span></div>
+            </div>
+          </div>
+          <div class="profile-actions">
+            ${currentUser && currentUser.id === e.id
+              ? (e.isVip ? `<span class="vip-badge">⭐ Eres VIP</span>` : `<button class="btn btn-primary" onclick="openVipModal()">⭐ Hazte VIP — ${VIP_PRICE}</button>`)
+              : `<button class="btn btn-primary" onclick="openContactModal('${e.id}', 'editor', '${e.name.replace(/'/g, "\\'")}')">Contactar</button>`}
+            ${currentUser && currentUser.accountRole === "creador" && currentUser.id !== e.id
+              ? `<button class="btn btn-outline" onclick="openRatingModal('${e.id}', '${e.name.replace(/'/g, "\\'")}')">⭐ Calificar</button>`
+              : ""}
+            <span class="badge-status ${e.available ? "available" : "busy"}" style="align-self:center;">${e.available ? "● Disponible" : "● Ocupado"}</span>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Portafolio</h2>
+            <p class="section-subtitle">Trabajos editados por ${e.name.split(" ")[0]}</p>
+          </div>
+        </div>
+        <div class="portfolio-grid">
+          ${e.portfolio && e.portfolio.length
+            ? e.portfolio.map(previewThumbHTML).join("")
+            : `<p style="color:var(--text-muted);">Todavía no subió ejemplos de trabajos.</p>`}
+        </div>
+      </div>
+    `;
+  } else {
+    const c = CREADORES.find(x => x.id === id);
+    if (!c) return emptyProfilePage("Aún no hay creadores registrados");
+    return `
+      <div class="profile-header">
+        <div class="profile-header-inner">
+          <div class="avatar avatar-lg" ${avatarStyle(c)}>${avatarInner(c)}</div>
+          <div class="profile-info">
+            <h1>${c.name}</h1>
+            <div class="profile-role">${c.role} · ${getNicheIcon(c.niche)} ${getNicheName(c.niche)}</div>
+            <p class="profile-bio">${c.bio}</p>
+            <div class="tags">${(c.tags || []).map(t => `<span class="tag">${t}</span>`).join("")}</div>
+            <div class="profile-stats">
+              <div class="profile-stat"><strong>${c.followers || "🆕 Nuevo"}</strong><span>Seguidores</span></div>
+              <div class="profile-stat"><strong>${c.needs ? c.needs.length : 0}</strong><span>Videos por editar</span></div>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="btn btn-primary" onclick="openContactModal('${c.id}', 'creador', '${c.name.replace(/'/g, "\\'")}')">Contactar</button>
+          </div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Videos que necesita editar</h2>
+            <p class="section-subtitle">Publicaciones activas de ${c.name.split(" ")[0]}</p>
+          </div>
+        </div>
+        <div class="portfolio-grid">
+          ${c.needs && c.needs.length
+            ? c.needs.map(n => needThumbHTML(n, c.id, c.name)).join("")
+            : `<p style="color:var(--text-muted);">Todavía no subió videos para editar.</p>`}
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Carpetas de contenido</h2>
+            <p class="section-subtitle">Material organizado por proyecto, listo para asignar a una campaña</p>
+          </div>
+        </div>
+        <div class="carpetas-grid">
+          ${carpetasHTML(c.id)}
+        </div>
+      </div>
+    `;
+  }
+}
+
+// Carpetas de un creador/empresa: si es su propio perfil, agrega tarjeta
+// para crear una nueva y botones para subir contenido a cada una.
+function carpetasHTML(profileId) {
+  const propias = CARPETAS.filter(cp => cp.profileId === profileId);
+  const esDueño = currentUser && currentUser.id === profileId;
+  const nueva = esDueño
+    ? `<div class="new-carpeta-card" onclick="openCarpetaModal()">
+         <div class="carpeta-icon">➕</div>
+         <div>Crear nueva carpeta</div>
+       </div>`
+    : "";
+  if (!propias.length) {
+    return nueva || `<p style="color:var(--text-muted);">Todavía no creó carpetas de contenido.</p>`;
+  }
+  return nueva + propias.map(cp => `
+    <div class="carpeta-card">
+      <div class="carpeta-icon">📁</div>
+      <div class="carpeta-name">${cp.name}</div>
+      <div class="carpeta-desc">${cp.description || "Sin descripción"}</div>
+      <div class="carpeta-count">${cp.items.length} archivo(s)</div>
+      ${esDueño ? `<div class="carpeta-actions">
+        <button class="btn btn-outline btn-sm" onclick="openCarpetaUploadModal('${cp.id}', '${cp.name.replace(/'/g, "\\'")}')">Subir contenido</button>
+      </div>` : ""}
+    </div>
+  `).join("");
+}
+
+/* ===== Filtros post-render ===== */
+function setupCampanaFilters() {
+  const grid = document.getElementById("publicaciones-grid");
+  const searchInput = document.getElementById("campana-search");
+  let currentNicho = "all", currentTipo = "all", currentQuery = "";
+
+  function render() {
+    let list = [...PUBLICACIONES];
+    if (currentNicho !== "all") list = list.filter(p => p.niche === currentNicho);
+    if (currentTipo !== "all") list = list.filter(p => p.type === currentTipo);
+    if (currentQuery.trim()) {
+      const q = currentQuery.trim().toLowerCase();
+      list = list.filter(p =>
+        p.title.toLowerCase().includes(q) ||
+        p.author.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.tags.some(t => t.toLowerCase().includes(q))
+      );
+    }
+    grid.innerHTML = list.length
+      ? list.map(publicacionCardHTML).join("")
+      : `<div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <h3>${PUBLICACIONES.length ? "No hay publicaciones que coincidan con tu búsqueda" : "Aún no hay publicaciones"}</h3>
+          <p>${PUBLICACIONES.length ? "Prueba con otro filtro o término de búsqueda." : "Sé el primero en publicar un proyecto o en ofrecer tus servicios de edición."}</p>
+          <a href="#/publicar" class="btn btn-primary btn-sm">+ Nueva publicación</a>
+        </div>`;
+  }
+
+  document.querySelectorAll("#filter-tipo .filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#filter-tipo .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentTipo = btn.dataset.tipo;
+      render();
+    });
+  });
+  document.querySelectorAll("#filter-nicho .filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#filter-nicho .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentNicho = btn.dataset.nicho;
+      render();
+    });
+  });
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      currentQuery = searchInput.value;
+      render();
+    });
+  }
+
+  render();
+}
+
+function setupEditoresFilters(initialNicho) {
+  const grid = document.getElementById("editores-grid");
+  const btns = document.querySelectorAll("#filter-nicho-editores .filter-btn");
+  const searchInput = document.getElementById("editores-search");
+  let currentNicho = initialNicho || "all";
+  let currentQuery = "";
+
+  function render() {
+    let list = [...EDITORES];
+    if (currentNicho !== "all") list = list.filter(e => e.niche === currentNicho);
+    if (currentQuery.trim()) {
+      const q = currentQuery.trim().toLowerCase();
+      list = list.filter(e =>
+        e.name.toLowerCase().includes(q) ||
+        e.bio.toLowerCase().includes(q) ||
+        e.tags.some(t => t.toLowerCase().includes(q))
+      );
+    }
+    grid.innerHTML = list.length
+      ? list.map(editorCardHTML).join("")
+      : `<div class="empty-state">
+          <div class="empty-icon">🎬</div>
+          <h3>${EDITORES.length ? "No hay editores que coincidan con tu búsqueda" : "Aún no hay editores registrados"}</h3>
+          <p>${EDITORES.length ? "Prueba con otro nicho o término de búsqueda." : "¿Eres editor? Crea tu perfil y muestra tu portafolio."}</p>
+          <a href="#" class="btn btn-primary btn-sm" onclick="openAuthModal(); return false;">Crear perfil gratis</a>
+        </div>`;
+  }
+
+  btns.forEach(btn => {
+    if (btn.dataset.nicho === currentNicho) btn.classList.add("active");
+    btn.addEventListener("click", () => {
+      btns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentNicho = btn.dataset.nicho;
+      render();
+    });
+  });
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      currentQuery = searchInput.value;
+      render();
+    });
+  }
+
+  render();
+}
+
+function toggleBriefFields() {
+  const tipo = document.getElementById("tipo")?.value;
+  const briefFields = document.getElementById("brief-fields");
+  if (briefFields) briefFields.style.display = tipo === "busca" ? "block" : "none";
+}
+
+function setupPublicarForm() {
+  const form = document.getElementById("publicar-form");
+  if (!form) return;
+
+  if (currentUser) {
+    const nombreInput = document.getElementById("pub-nombre");
+    const tipoSelect = document.getElementById("tipo");
+    if (nombreInput) nombreInput.value = currentUser.name;
+    if (tipoSelect) tipoSelect.value = currentUser.role === "creador" ? "busca" : "ofrece";
+  }
+  toggleBriefFields();
+  document.getElementById("tipo")?.addEventListener("change", toggleBriefFields);
+
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    if (!requireDB()) return;
+    if (!currentUser) { showToast("Inicia sesión para publicar."); openAuthModal(); return; }
+
+    const tipo = document.getElementById("tipo").value;
+    const nombre = document.getElementById("pub-nombre").value.trim();
+    const titulo = document.getElementById("pub-titulo").value.trim();
+    const nicho = document.getElementById("pub-nicho").value;
+    const presupuesto = document.getElementById("pub-presupuesto").value.trim();
+    const descripcion = document.getElementById("pub-descripcion").value.trim();
+    const plazo = document.getElementById("pub-plazo").value.trim() || "A convenir";
+    const etiquetasRaw = document.getElementById("pub-etiquetas").value.trim();
+    const etiquetas = etiquetasRaw
+      ? etiquetasRaw.split(",").map(t => t.trim()).filter(Boolean)
+      : [getNicheName(nicho)];
+
+    if (!tipo || !nombre || !titulo || !nicho || !presupuesto || !descripcion) return;
+
+    const insertData = {
+      profile_id: currentUser.id,
+      type: tipo,
+      title: titulo,
+      niche: nicho,
+      author: nombre,
+      author_role: tipo === "busca" ? "Creador" : "Editor",
+      description: descripcion,
+      budget: presupuesto,
+      deadline: plazo,
+      tags: etiquetas,
+    };
+
+    if (tipo === "busca") {
+      const objetivoEl = document.getElementById("pub-objetivo");
+      const estiloEl = document.getElementById("pub-estilo");
+      const entregablesEl = document.getElementById("pub-entregables");
+      const carpetaEl = document.getElementById("pub-carpeta");
+      const editoresEl = document.getElementById("pub-editores-necesarios");
+      const plataformas = Array.from(document.querySelectorAll('input[name="pub-plataforma"]:checked')).map(i => i.value);
+
+      insertData.objective = objetivoEl ? (objetivoEl.value || null) : null;
+      insertData.style = estiloEl ? (estiloEl.value || null) : null;
+      insertData.deliverables = entregablesEl ? (entregablesEl.value.trim() || null) : null;
+      insertData.carpeta_id = carpetaEl ? (carpetaEl.value || null) : null;
+      insertData.editors_needed = editoresEl ? (Number(editoresEl.value) || 1) : 1;
+      insertData.platforms = plataformas;
+    }
+
+    const { error } = await supabaseClient.from("publicaciones").insert(insertData);
+
+    if (error) { showToast("No se pudo publicar: " + error.message); return; }
+
+    await loadAllData();
+    form.reset();
+    showToast("✅ ¡Publicación creada con éxito!");
+    window.location.hash = "#/campana";
+  });
+}
+
+/* ============================================================
+   ===== Autenticación real: selector de rol, registro
+   separado por tipo de cuenta e inicio de sesión con Supabase =====
+   ============================================================ */
+let pendingAvatarFile = null;  // archivo de foto de perfil mientras se completa el registro
+let pendingPortfolio = [];     // archivos subidos mientras se completa el registro
+
+// "Empezar" / "Iniciar sesión" abren SIEMPRE primero el selector de rol.
+function openAuthModal() {
+  pendingAvatarFile = null;
+  pendingPortfolio = [];
+  openModal(roleGateHTML(), "modal-box-lg");
+  setupRoleGateEvents();
+}
+
+function roleGateHTML() {
+  return `
+    <h3>¿Cómo quieres entrar a EditHouse?</h3>
+    <p class="modal-sub">Elige tu perfil para continuar. El inicio de sesión y el registro son distintos para cada uno.</p>
+    <div class="role-toggle">
+      <label class="role-option" data-gate-role="creador">
+        <div class="role-icon">🎥</div>
+        <div class="role-label">Soy creador</div>
+      </label>
+      <label class="role-option" data-gate-role="editor">
+        <div class="role-icon">✂️</div>
+        <div class="role-label">Soy editor</div>
+      </label>
+    </div>
+    <div class="auth-divider"><span>o</span></div>
+    <button type="button" class="btn btn-outline btn-lg" style="width:100%;" onclick="signInWithGoogle()">
+      🔵 Continuar con Google
+    </button>
+    <p class="field-hint" style="text-align:center;margin-top:8px;">Con Google te pediremos elegir tu rol al terminar.</p>
+  `;
+}
+
+function setupRoleGateEvents() {
+  document.querySelectorAll("[data-gate-role]").forEach(el => {
+    el.addEventListener("click", () => openRoleAuth(el.dataset.gateRole));
+  });
+}
+
+// Al elegir el rol, se muestra SOLO la interfaz de inicio de sesión de esa función específica.
+function openRoleAuth(role) {
+  pendingAvatarFile = null;
+  pendingPortfolio = [];
+  openModal(authModalHTML(role, "login"), "modal-box-lg");
+  setupAuthModalEvents(role, "login");
+}
+
+function authModalHTML(role, mode) {
+  const roleLabel = role === "editor" ? "editor" : "creador";
+  return `
+    <a href="#" class="field-hint" style="display:inline-block;margin-bottom:12px;" onclick="openAuthModal(); return false;">‹ Cambiar de rol</a>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab ${mode === "login" ? "active" : ""}" data-authtab="login">Iniciar sesión</button>
+      <button type="button" class="auth-tab ${mode === "register" ? "active" : ""}" data-authtab="register">Crear cuenta de ${roleLabel}</button>
+    </div>
+    <div id="auth-tab-content">${mode === "register" ? registerFormHTML(role) : loginFormHTML(role)}</div>
+  `;
+}
+
+function loginFormHTML(role) {
+  const roleLabel = role === "editor" ? "editor" : "creador";
+  return `
+    <form id="login-form">
+      <p class="modal-sub">Inicia sesión con el correo y la contraseña de tu cuenta de ${roleLabel}.</p>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="correo@ejemplo.com" required />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Iniciar sesión como ${roleLabel}</button>
+      <p class="field-hint" style="text-align:center;margin-top:14px;">¿Aún no tienes cuenta de ${roleLabel}? <a href="#" style="color:var(--purple-light);" onclick="switchAuthTab('${role}','register'); return false;">Créala aquí</a></p>
+    </form>
+  `;
+}
+
+function registerFormHTML(role) {
+  return role === "editor" ? registerEditorFormHTML() : registerCreatorFormHTML();
+}
+
+// Interfaz de registro para CREADORES (distinta a la de editores).
+function registerCreatorFormHTML() {
+  return `
+    <form id="register-form">
+      <div class="form-group">
+        <label>Foto de perfil</label>
+        <div class="avatar-upload">
+          <div class="avatar-upload-preview" id="reg-avatar-preview">?</div>
+          <div style="flex:1;">
+            <div class="file-drop" onclick="document.getElementById('reg-avatar-input').click();">📷 Subir foto de perfil</div>
+            <input type="file" id="reg-avatar-input" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+      </div>
+      <div class="form-group"><label>Nombre completo</label><input type="text" id="reg-nombre" placeholder="Ej: Tu nombre" required /></div>
+      <div class="form-row">
+        <div class="form-group"><label>Correo electrónico</label><input type="email" id="reg-email" placeholder="correo@ejemplo.com" required /></div>
+        <div class="form-group"><label>Teléfono (opcional)</label><input type="text" id="reg-telefono" placeholder="+52 55 1234 5678" /></div>
+      </div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" minlength="6" required /></div>
+      <div class="form-group">
+        <label>Nicho de tu contenido</label>
+        <select id="reg-nicho">
+          <option value="">Selecciona un nicho...</option>
+          ${NICHES.map(n => `<option value="${n.id}">${n.icon} ${n.name}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group"><label>Seguidores / alcance (opcional)</label><input type="text" id="reg-followers" placeholder="Ej: 120K en YouTube" /></div>
+      <div class="form-group"><label>Cuéntanos sobre tu canal</label><textarea id="reg-descripcion" placeholder="Tu estilo de contenido, frecuencia de subida..." required></textarea></div>
+      <div class="form-group">
+        <label>Videos que quieres que te editen</label>
+        <div class="file-drop" onclick="document.getElementById('reg-portfolio-input').click();">📁 Subir archivos (video o imagen)</div>
+        <input type="file" id="reg-portfolio-input" accept="video/*,image/*" multiple style="display:none;" />
+        <div class="field-hint">Quedan guardados en tu perfil como vista previa de lo que necesitas editar.</div>
+        <div class="preview-grid" id="reg-portfolio-preview"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Crear mi perfil de creador</button>
+    </form>
+  `;
+}
+
+// Interfaz de registro para EDITORES (distinta a la de creadores).
+function registerEditorFormHTML() {
+  return `
+    <form id="register-form">
+      <div class="form-group">
+        <label>Foto de perfil</label>
+        <div class="avatar-upload">
+          <div class="avatar-upload-preview" id="reg-avatar-preview">?</div>
+          <div style="flex:1;">
+            <div class="file-drop" onclick="document.getElementById('reg-avatar-input').click();">📷 Subir foto de perfil</div>
+            <input type="file" id="reg-avatar-input" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+      </div>
+      <div class="form-group"><label>Nombre completo</label><input type="text" id="reg-nombre" placeholder="Ej: Tu nombre" required /></div>
+      <div class="form-row">
+        <div class="form-group"><label>Correo electrónico</label><input type="email" id="reg-email" placeholder="correo@ejemplo.com" required /></div>
+        <div class="form-group"><label>Teléfono (opcional)</label><input type="text" id="reg-telefono" placeholder="+52 55 1234 5678" /></div>
+      </div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="reg-password" placeholder="Mínimo 6 caracteres" minlength="6" required /></div>
+      <div class="form-group">
+        <label>Especialidad / nicho principal</label>
+        <select id="reg-nicho">
+          <option value="">Selecciona un nicho...</option>
+          ${NICHES.map(n => `<option value="${n.id}">${n.icon} ${n.name}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group"><label>Tarifa aproximada</label><input type="text" id="reg-tarifa" placeholder="Ej: Desde $50 USD por video" /></div>
+      <div class="form-group"><label>Cuéntanos sobre tu experiencia</label><textarea id="reg-descripcion" placeholder="Software que usas, estilo de edición, años de experiencia..." required></textarea></div>
+      <div class="form-group">
+        <label>Vincula tus redes sociales</label>
+        <div class="form-row">
+          <input type="text" id="reg-instagram" placeholder="📸 Link de Instagram" />
+          <input type="text" id="reg-tiktok" placeholder="🎵 Link de TikTok" />
+        </div>
+        <div class="form-row mt-2">
+          <input type="text" id="reg-youtube" placeholder="▶️ Link de YouTube" />
+          <input type="text" id="reg-twitter" placeholder="🐦 Link de X / Twitter" />
+        </div>
+        <div class="field-hint">Nos ayuda a monitorear tus trabajos realizados y darte más visibilidad.</div>
+      </div>
+      <div class="form-group">
+        <label>Software y estilo de edición</label>
+        <div class="skills-picker" id="reg-skills">
+          ${SKILLS.map(s => `<label class="skill-chip"><input type="checkbox" value="${s}" /> ${s}</label>`).join("")}
+        </div>
+        <div class="field-hint">Elige lo que dominas: te ayuda a que te encuentren en el brief correcto, no por seguidores.</div>
+      </div>
+      <div class="form-group">
+        <label>Ejemplos de trabajos ya realizados</label>
+        <div class="file-drop" onclick="document.getElementById('reg-portfolio-input').click();">📁 Subir archivos (video o imagen)</div>
+        <input type="file" id="reg-portfolio-input" accept="video/*,image/*" multiple style="display:none;" />
+        <div class="field-hint">Sube ejemplos reales de tu edición para tu portafolio.</div>
+        <div class="preview-grid" id="reg-portfolio-preview"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Crear mi perfil de editor</button>
+    </form>
+  `;
+}
+
+function switchAuthTab(role, mode) {
+  document.querySelectorAll(".auth-tab").forEach(t => t.classList.toggle("active", t.dataset.authtab === mode));
+  document.getElementById("auth-tab-content").innerHTML = mode === "register" ? registerFormHTML(role) : loginFormHTML(role);
+  setupAuthModalEvents(role, mode);
+}
+
+function setupAuthModalEvents(role, mode) {
+  document.querySelectorAll(".auth-tab").forEach(tab => {
+    tab.addEventListener("click", () => switchAuthTab(role, tab.dataset.authtab));
+  });
+
+  if (mode === "login") {
+    const loginForm = document.getElementById("login-form");
+    if (loginForm) loginForm.addEventListener("submit", (ev) => handleLoginSubmit(ev, role));
+    return;
+  }
+
+  const avatarInput = document.getElementById("reg-avatar-input");
+  if (avatarInput) {
+    avatarInput.addEventListener("change", () => {
+      const file = avatarInput.files[0];
+      if (!file) return;
+      pendingAvatarFile = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("reg-avatar-preview").innerHTML = `<img src="${reader.result}" alt="Foto de perfil" />`;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const portfolioInput = document.getElementById("reg-portfolio-input");
+  if (portfolioInput) {
+    portfolioInput.addEventListener("change", () => {
+      Array.from(portfolioInput.files).forEach(file => {
+        const url = URL.createObjectURL(file);
+        pendingPortfolio.push({ file, title: file.name, kind: file.type.startsWith("video") ? "video" : "image", url });
+      });
+      portfolioInput.value = "";
+      renderPendingPortfolio();
+    });
+  }
+
+  const registerForm = document.getElementById("register-form");
+  if (registerForm) registerForm.addEventListener("submit", (ev) => handleRegisterSubmit(ev, role));
+}
+
+function renderPendingPortfolio() {
+  const box = document.getElementById("reg-portfolio-preview");
+  if (!box) return;
+  box.innerHTML = pendingPortfolio.map((p, i) => `
+    <div class="preview-item">
+      ${p.kind === "video" ? `<video src="${p.url}" muted></video>` : `<img src="${p.url}" alt="${p.title}" />`}
+      <div class="preview-name">${p.title}</div>
+      <div class="preview-remove" onclick="removePendingPortfolio(${i})">✕</div>
+    </div>
+  `).join("");
+}
+
+function removePendingPortfolio(i) {
+  pendingPortfolio.splice(i, 1);
+  renderPendingPortfolio();
+}
+
+// Crea la cuenta real en Supabase Auth + su fila en "profiles", sube foto y
+// portafolio a Supabase Storage, y deja la sesión iniciada.
+async function handleRegisterSubmit(ev, role) {
+  ev.preventDefault();
+  if (!requireDB()) return;
+
+  const name = document.getElementById("reg-nombre").value.trim();
+  const email = document.getElementById("reg-email").value.trim();
+  const password = document.getElementById("reg-password").value;
+  const telefono = document.getElementById("reg-telefono").value.trim();
+  const nicho = document.getElementById("reg-nicho").value;
+  const descripcion = document.getElementById("reg-descripcion").value.trim();
+  const tarifaEl = document.getElementById("reg-tarifa");
+  const followersEl = document.getElementById("reg-followers");
+  const instagramEl = document.getElementById("reg-instagram");
+  const tiktokEl = document.getElementById("reg-tiktok");
+  const youtubeEl = document.getElementById("reg-youtube");
+  const twitterEl = document.getElementById("reg-twitter");
+  const skillsBox = document.getElementById("reg-skills");
+  const skills = skillsBox
+    ? Array.from(skillsBox.querySelectorAll("input:checked")).map(i => i.value)
+    : [];
+
+  if (!name || !email || !password || !descripcion) return;
+
+  const { data: signUpData, error: signUpError } = await supabaseClient.auth.signUp({ email, password });
+  if (signUpError) { showToast("No se pudo crear la cuenta: " + signUpError.message); return; }
+
+  // Si tu proyecto tiene "Confirm email" activado, Supabase no entrega sesión
+  // todavía: hay que confirmar el correo antes de poder iniciar sesión.
+  if (!signUpData.session) {
+    closeModal();
+    showToast("✅ Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.");
+    return;
+  }
+
+  const userId = signUpData.user.id;
+
+  let avatarUrl = null;
+  if (pendingAvatarFile) {
+    const path = `${userId}/${Date.now()}-${pendingAvatarFile.name}`;
+    const { error: upErr } = await supabaseClient.storage.from("avatars").upload(path, pendingAvatarFile);
+    if (!upErr) avatarUrl = supabaseClient.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+  }
+
+  const { error: profileError } = await supabaseClient.from("profiles").insert({
+    id: userId, role, name, email, phone: telefono || null, niche: nicho || null,
+    bio: descripcion, tags: nicho ? [getNicheName(nicho)] : [],
+    rate: tarifaEl ? (tarifaEl.value.trim() || "A convenir") : null,
+    followers: followersEl ? (followersEl.value.trim() || null) : null,
+    social_instagram: instagramEl ? (instagramEl.value.trim() || null) : null,
+    social_tiktok: tiktokEl ? (tiktokEl.value.trim() || null) : null,
+    social_youtube: youtubeEl ? (youtubeEl.value.trim() || null) : null,
+    social_twitter: twitterEl ? (twitterEl.value.trim() || null) : null,
+    skills, avatar_url: avatarUrl, available: true, jobs: 0,
+  });
+  if (profileError) { showToast("Cuenta creada pero falló el perfil: " + profileError.message); return; }
+
+  for (const item of pendingPortfolio) {
+    let url = item.url;
+    const path = `${userId}/${Date.now()}-${item.title}`;
+    const { error: upErr } = await supabaseClient.storage.from("portfolio").upload(path, item.file);
+    if (!upErr) url = supabaseClient.storage.from("portfolio").getPublicUrl(path).data.publicUrl;
+    await supabaseClient.from("portfolio_items").insert({
+      profile_id: userId, title: item.title, kind: item.kind, url,
+      item_type: role === "editor" ? "portfolio" : "need",
+      status: role === "creador" ? "Buscando editor" : null,
+    });
+  }
+
+  currentUser = { id: userId, name, accountRole: role, avatar: avatarUrl, email, phone: telefono, isVip: false, isAdmin: false };
+  await loadAllData();
+  closeModal();
+  renderNavActions();
+  showToast(role === "editor" ? "✅ ¡Perfil de editor creado!" : "✅ ¡Perfil de creador creado!");
+  window.location.hash = `#/perfil?tipo=${role}&id=${userId}`;
+  render();
+}
+
+// Inicio de sesión real y específico para el rol elegido: valida credenciales
+// contra Supabase Auth y confirma que la cuenta corresponde a ese rol.
+async function handleLoginSubmit(ev, role) {
+  ev.preventDefault();
+  if (!requireDB()) return;
+
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value;
+  if (!email || !password) return;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) { showToast("No se pudo iniciar sesión: " + error.message); return; }
+
+  const { data: perfil, error: perfilError } = await supabaseClient.from("profiles").select("*").eq("id", data.user.id).single();
+  if (perfilError || !perfil) { showToast("No encontramos un perfil para esta cuenta."); return; }
+
+  if (perfil.role !== role) {
+    showToast(`Esta cuenta está registrada como ${perfil.role}, no como ${role}.`);
+    await supabaseClient.auth.signOut();
+    return;
+  }
+
+  currentUser = { id: perfil.id, name: perfil.name, accountRole: perfil.role, avatar: perfil.avatar_url, email: perfil.email, phone: perfil.phone, isVip: perfil.is_vip || false, isAdmin: perfil.is_admin || false };
+  await loadAllData();
+  closeModal();
+  renderNavActions();
+  showToast(`👋 ¡Bienvenido de nuevo, ${perfil.name}!`);
+  window.location.hash = `#/perfil?tipo=${perfil.role}&id=${perfil.id}`;
+  render();
+}
+
+async function logout() {
+  if (DB_CONFIGURADA) await supabaseClient.auth.signOut();
+  currentUser = null;
+  renderNavActions();
+  showToast("Sesión cerrada");
+  window.location.hash = "#/";
+}
+
+/* ===== Navbar dinámico según sesión ===== */
+function renderNavActions() {
+  const box = document.getElementById("nav-actions");
+  const adminLink = document.getElementById("nav-admin-link");
+  if (adminLink) adminLink.style.display = currentUser && currentUser.isAdmin ? "inline-block" : "none";
+  if (!box) return;
+  if (currentUser) {
+    box.innerHTML = `
+      <div class="nav-user-chip">
+        <a href="#/perfil?tipo=${currentUser.accountRole}&id=${currentUser.id}" class="avatar avatar-sm" ${avatarStyle(currentUser)}>${avatarInner(currentUser)}</a>
+        <span class="nav-user-name">${currentUser.name}</span>
+        ${currentUser.isVip ? `<span class="vip-badge">⭐ VIP</span>` : ""}
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Salir</button>
+      </div>
+    `;
+  } else {
+    box.innerHTML = `
+      <a href="#" class="btn btn-outline btn-sm" onclick="openAuthModal(); return false;">Iniciar sesión</a>
+      <a href="#" class="btn btn-primary btn-sm" onclick="openAuthModal(); return false;">Empezar</a>
+    `;
+  }
+}
+
+/* ===== Modal de contacto / propuesta ===== */
+function closeModal() {
+  const overlay = document.getElementById("eh-modal-overlay");
+  if (overlay) overlay.remove();
+}
+
+function openModal(innerHTML, extraClass) {
+  closeModal();
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.id = "eh-modal-overlay";
+  overlay.innerHTML = `<div class="modal-box ${extraClass || ""}">${innerHTML}</div>`;
+  overlay.addEventListener("click", (ev) => {
+    if (ev.target === overlay) closeModal();
+  });
+  document.body.appendChild(overlay);
+  document.addEventListener("keydown", escCloseModal);
+}
+
+function escCloseModal(ev) {
+  if (ev.key === "Escape") {
+    closeModal();
+    document.removeEventListener("keydown", escCloseModal);
+  }
+}
+
+// Busca el correo/teléfono real de una persona ya cargada desde Supabase.
+function findContactInfo(receiverId, receiverRole) {
+  const list = receiverRole === "editor" ? EDITORES : CREADORES;
+  return list.find(p => String(p.id) === String(receiverId)) || null;
+}
+
+function contactRevealHTML(person) {
+  if (!person || (!person.contactEmail && !person.contactPhone)) return "";
+  return `
+    <p class="modal-sub" style="margin-top:14px;">Ya puedes contactar directamente a ${person.name}:</p>
+    <p style="font-size:0.92rem;">
+      ${person.contactEmail ? `✉️ <a href="mailto:${person.contactEmail}" style="color:var(--purple-light);">${person.contactEmail}</a><br>` : ""}
+      ${person.contactPhone ? `📱 <a href="tel:${person.contactPhone}" style="color:var(--purple-light);">${person.contactPhone}</a>` : ""}
+    </p>
+  `;
+}
+
+function openContactModal(receiverId, receiverRole, name, context) {
+  if (!currentUser) { showToast("Inicia sesión para contactar."); openAuthModal(); return; }
+  openModal(`
+    <h3>Contactar a ${name}</h3>
+    <p class="modal-sub">${context ? `Sobre: "${context}"` : "Escribe tu mensaje inicial."}</p>
+    <textarea id="eh-modal-message" placeholder="Hola ${name}, me interesa tu perfil para..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitContact('${receiverId}', '${receiverRole}', '${name.replace(/'/g, "\\'")}', '${(context || "").replace(/'/g, "\\'")}')">Enviar mensaje</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById("eh-modal-message")?.focus(), 50);
+}
+
+async function submitContact(receiverId, receiverRole, name, context) {
+  const msg = document.getElementById("eh-modal-message")?.value.trim();
+  if (!msg) return;
+  if (!requireDB()) return;
+
+  const { error } = await supabaseClient.from("mensajes").insert({
+    sender_id: currentUser.id, receiver_id: receiverId, content: msg, context: context || null,
+  });
+  if (error) { showToast("No se pudo enviar el mensaje: " + error.message); return; }
+
+  const person = findContactInfo(receiverId, receiverRole);
+  openModal(`
+    <div class="modal-success">
+      <div class="modal-check">✓</div>
+      <h3>¡Mensaje enviado!</h3>
+      <p class="modal-sub">Tu mensaje a ${name} quedó guardado en EditHouse.</p>
+      ${contactRevealHTML(person)}
+      <div class="modal-actions" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="closeModal()">Listo</button>
+      </div>
+    </div>
+  `);
+}
+
+function openProposalModal(title, ownerId, ownerName) {
+  if (!currentUser) { showToast("Inicia sesión para enviar una propuesta."); openAuthModal(); return; }
+  openModal(`
+    <h3>Enviar propuesta</h3>
+    <p class="modal-sub">Proyecto: "${title}"</p>
+    <textarea id="eh-modal-message" placeholder="Cuenta tu enfoque, tiempo estimado y tarifa..."></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitProposal('${title.replace(/'/g, "\\'")}', '${ownerId}', '${ownerName.replace(/'/g, "\\'")}')">Enviar propuesta</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById("eh-modal-message")?.focus(), 50);
+}
+
+async function submitProposal(title, ownerId, ownerName) {
+  const msg = document.getElementById("eh-modal-message")?.value.trim();
+  if (!msg) return;
+  if (!requireDB()) return;
+
+  const { error } = await supabaseClient.from("mensajes").insert({
+    sender_id: currentUser.id, receiver_id: ownerId, content: msg, context: title,
+  });
+  if (error) { showToast("No se pudo enviar la propuesta: " + error.message); return; }
+
+  const person = findContactInfo(ownerId, "creador");
+  openModal(`
+    <div class="modal-success">
+      <div class="modal-check">✓</div>
+      <h3>¡Propuesta enviada!</h3>
+      <p class="modal-sub">Tu propuesta para "${title}" fue enviada a ${ownerName}.</p>
+      ${contactRevealHTML(person)}
+      <div class="modal-actions" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="closeModal()">Listo</button>
+      </div>
+    </div>
+  `);
+}
+
+/* ===== Calificación por estrellas ===== */
+let pendingRatingValue = 0;
+
+function openRatingModal(editorId, editorName) {
+  if (!currentUser) { showToast("Inicia sesión para calificar."); openAuthModal(); return; }
+  if (currentUser.accountRole !== "creador") { showToast("Solo los creadores/empresas pueden calificar editores."); return; }
+
+  const existente = CALIFICACIONES.find(c => c.editor_id === editorId && c.autor_id === currentUser.id);
+  pendingRatingValue = existente ? existente.estrellas : 0;
+
+  openModal(`
+    <h3>Calificar a ${editorName}</h3>
+    <p class="modal-sub">${existente ? "Ya calificaste a este editor. Puedes actualizar tu calificación." : "Elige de 1 a 5 estrellas según tu experiencia trabajando con este editor."}</p>
+    <div class="star-picker" id="eh-star-picker">
+      ${[1, 2, 3, 4, 5].map(n => `<span class="star" data-value="${n}" onclick="setPendingRating(${n})">★</span>`).join("")}
+    </div>
+    <textarea id="eh-modal-message" placeholder="Comentario (opcional)">${existente && existente.comentario ? existente.comentario : ""}</textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitRating('${editorId}')">Guardar calificación</button>
+    </div>
+  `);
+  paintStarPicker();
+}
+
+function setPendingRating(n) {
+  pendingRatingValue = n;
+  paintStarPicker();
+}
+
+function paintStarPicker() {
+  document.querySelectorAll("#eh-star-picker .star").forEach(el => {
+    el.classList.toggle("filled", Number(el.dataset.value) <= pendingRatingValue);
+  });
+}
+
+async function submitRating(editorId) {
+  if (!pendingRatingValue) { showToast("Selecciona al menos 1 estrella."); return; }
+  if (!requireDB()) return;
+  const comentario = document.getElementById("eh-modal-message")?.value.trim() || null;
+
+  const { error } = await supabaseClient.from("calificaciones").upsert({
+    editor_id: editorId, autor_id: currentUser.id, estrellas: pendingRatingValue, comentario,
+  }, { onConflict: "editor_id,autor_id" });
+
+  if (error) { showToast("No se pudo guardar la calificación: " + error.message); return; }
+
+  await loadAllData();
+  closeModal();
+  showToast("✅ ¡Gracias por tu calificación!");
+  render();
+}
+
+/* ===== Carpetas de contenido ===== */
+let pendingCarpetaUpload = [];
+
+function openCarpetaModal() {
+  if (!currentUser) { showToast("Inicia sesión para crear una carpeta."); openAuthModal(); return; }
+  openModal(`
+    <h3>Nueva carpeta de contenido</h3>
+    <p class="modal-sub">Agrupa el material que quieres que sea editado (por proyecto, campaña o tipo de video).</p>
+    <div class="form-group"><label>Nombre de la carpeta</label><input type="text" id="eh-carpeta-nombre" placeholder="Ej: Vlogs de viaje - Julio" /></div>
+    <div class="form-group"><label>Descripción (opcional)</label><textarea id="eh-carpeta-desc" placeholder="Especificaciones del material..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitCarpeta()">Crear carpeta</button>
+    </div>
+  `);
+}
+
+async function submitCarpeta() {
+  const nombre = document.getElementById("eh-carpeta-nombre")?.value.trim();
+  if (!nombre) { showToast("Ponle un nombre a la carpeta."); return; }
+  if (!requireDB()) return;
+  const descripcion = document.getElementById("eh-carpeta-desc")?.value.trim() || null;
+
+  const { error } = await supabaseClient.from("carpetas").insert({
+    profile_id: currentUser.id, name: nombre, description: descripcion,
+  });
+  if (error) { showToast("No se pudo crear la carpeta: " + error.message); return; }
+
+  await loadAllData();
+  closeModal();
+  showToast("✅ ¡Carpeta creada!");
+  render();
+}
+
+function openCarpetaUploadModal(carpetaId, carpetaName) {
+  pendingCarpetaUpload = [];
+  openModal(`
+    <h3>Subir contenido a "${carpetaName}"</h3>
+    <p class="modal-sub">Sube los videos o imágenes que quieres que un editor trabaje.</p>
+    <div class="file-drop" onclick="document.getElementById('eh-carpeta-file-input').click();">📁 Subir archivos (video o imagen)</div>
+    <input type="file" id="eh-carpeta-file-input" accept="video/*,image/*" multiple style="display:none;" />
+    <div class="preview-grid" id="eh-carpeta-preview"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitCarpetaUpload('${carpetaId}')">Subir a la carpeta</button>
+    </div>
+  `);
+  document.getElementById("eh-carpeta-file-input").addEventListener("change", (ev) => {
+    Array.from(ev.target.files).forEach(file => {
+      const url = URL.createObjectURL(file);
+      pendingCarpetaUpload.push({ file, title: file.name, kind: file.type.startsWith("video") ? "video" : "image", url });
+    });
+    ev.target.value = "";
+    renderCarpetaUploadPreview();
+  });
+}
+
+function renderCarpetaUploadPreview() {
+  const box = document.getElementById("eh-carpeta-preview");
+  if (!box) return;
+  box.innerHTML = pendingCarpetaUpload.map((p, i) => `
+    <div class="preview-item">
+      ${p.kind === "video" ? `<video src="${p.url}" muted></video>` : `<img src="${p.url}" alt="${p.title}" />`}
+      <div class="preview-name">${p.title}</div>
+      <div class="preview-remove" onclick="pendingCarpetaUpload.splice(${i},1); renderCarpetaUploadPreview();">✕</div>
+    </div>
+  `).join("");
+}
+
+async function submitCarpetaUpload(carpetaId) {
+  if (!pendingCarpetaUpload.length) { showToast("Selecciona al menos un archivo."); return; }
+  if (!requireDB()) return;
+
+  for (const item of pendingCarpetaUpload) {
+    let url = item.url;
+    const path = `${currentUser.id}/${Date.now()}-${item.title}`;
+    const { error: upErr } = await supabaseClient.storage.from("portfolio").upload(path, item.file);
+    if (!upErr) url = supabaseClient.storage.from("portfolio").getPublicUrl(path).data.publicUrl;
+    await supabaseClient.from("portfolio_items").insert({
+      profile_id: currentUser.id, carpeta_id: carpetaId, title: item.title, kind: item.kind, url,
+      item_type: "need", status: "Buscando editor",
+    });
+  }
+
+  await loadAllData();
+  closeModal();
+  showToast("✅ ¡Contenido subido a la carpeta!");
+  render();
+}
+
+/* ===== Completar perfil (usuarios que entran con Google) ===== */
+function googleRoleGateHTML() {
+  const meta = pendingGoogleUser.user_metadata || {};
+  return `
+    <h3>¡Ya casi! Completa tu perfil</h3>
+    <p class="modal-sub">Entraste con Google como ${meta.email || pendingGoogleUser.email}. Elige cómo quieres usar EditHouse.</p>
+    <div class="role-toggle">
+      <label class="role-option" data-google-role="creador"><div class="role-icon">🎥</div><div class="role-label">Soy creador</div></label>
+      <label class="role-option" data-google-role="editor"><div class="role-icon">✂️</div><div class="role-label">Soy editor</div></label>
+    </div>
+  `;
+}
+
+function openGoogleCompleteModal() {
+  if (!pendingGoogleUser) return;
+  openModal(googleRoleGateHTML(), "modal-box-lg");
+  document.querySelectorAll("[data-google-role]").forEach(el => {
+    el.addEventListener("click", () => openGoogleCompleteForm(el.dataset.googleRole));
+  });
+}
+
+function openGoogleCompleteForm(role) {
+  const meta = pendingGoogleUser.user_metadata || {};
+  openModal(`
+    <a href="#" class="field-hint" style="display:inline-block;margin-bottom:12px;" onclick="openGoogleCompleteModal(); return false;">‹ Cambiar</a>
+    <h3>Completa tu perfil de ${role === "editor" ? "editor" : "creador"}</h3>
+    <div class="form-group"><label>Nombre</label><input type="text" id="gc-nombre" value="${(meta.full_name || meta.name || "").replace(/"/g, "")}" required /></div>
+    <div class="form-group"><label>Teléfono (opcional)</label><input type="text" id="gc-telefono" placeholder="+52 55 1234 5678" /></div>
+    <div class="form-group">
+      <label>${role === "editor" ? "Especialidad / nicho principal" : "Nicho de tu contenido"}</label>
+      <select id="gc-nicho"><option value="">Selecciona un nicho...</option>${NICHES.map(n => `<option value="${n.id}">${n.icon} ${n.name}</option>`).join("")}</select>
+    </div>
+    ${role === "editor"
+      ? `<div class="form-group"><label>Tarifa aproximada</label><input type="text" id="gc-tarifa" placeholder="Ej: Desde $50 USD por video" /></div>
+         <div class="form-group"><label>Software y estilo de edición</label><div class="skills-picker" id="gc-skills">${SKILLS.map(s => `<label class="skill-chip"><input type="checkbox" value="${s}" /> ${s}</label>`).join("")}</div></div>`
+      : `<div class="form-group"><label>Seguidores / alcance (opcional)</label><input type="text" id="gc-followers" placeholder="Ej: 120K en YouTube" /></div>`}
+    <div class="form-group"><label>Cuéntanos sobre ti</label><textarea id="gc-descripcion" required></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-lg" style="width:100%;" onclick="submitGoogleComplete('${role}')">Crear mi perfil</button>
+    </div>
+  `, "modal-box-lg");
+}
+
+async function submitGoogleComplete(role) {
+  const meta = pendingGoogleUser.user_metadata || {};
+  const name = document.getElementById("gc-nombre").value.trim();
+  const telefono = document.getElementById("gc-telefono").value.trim();
+  const nicho = document.getElementById("gc-nicho").value;
+  const descripcion = document.getElementById("gc-descripcion").value.trim();
+  const tarifaEl = document.getElementById("gc-tarifa");
+  const followersEl = document.getElementById("gc-followers");
+  const skillsBox = document.getElementById("gc-skills");
+  const skills = skillsBox ? Array.from(skillsBox.querySelectorAll("input:checked")).map(i => i.value) : [];
+  if (!name || !descripcion) return;
+
+  const avatarUrl = meta.avatar_url || meta.picture || null;
+  const { error } = await supabaseClient.from("profiles").insert({
+    id: pendingGoogleUser.id, role, name, email: pendingGoogleUser.email, phone: telefono || null,
+    niche: nicho || null, bio: descripcion, tags: nicho ? [getNicheName(nicho)] : [],
+    rate: tarifaEl ? (tarifaEl.value.trim() || "A convenir") : null,
+    followers: followersEl ? (followersEl.value.trim() || null) : null,
+    skills, avatar_url: avatarUrl, available: true, jobs: 0,
+  });
+  if (error) { showToast("No se pudo crear tu perfil: " + error.message); return; }
+
+  currentUser = { id: pendingGoogleUser.id, name, accountRole: role, avatar: avatarUrl, email: pendingGoogleUser.email, phone: telefono, isVip: false, isAdmin: false };
+  pendingGoogleUser = null;
+  await loadAllData();
+  closeModal();
+  renderNavActions();
+  showToast("✅ ¡Perfil creado con Google!");
+  window.location.hash = `#/perfil?tipo=${role}&id=${currentUser.id}`;
+}
+
+/* ===== VIP y pagos manuales ===== */
+function paymentMethodsHTML(fnName, extraArgs) {
+  return `<div class="payment-methods">${PAYMENT_METHODS.map(m => `
+    <button type="button" class="payment-method-btn" onclick="${fnName}(${extraArgs ? extraArgs + ", " : ""}'${m.id}')">${m.icon} Pagar con ${m.name}</button>
+  `).join("")}</div>`;
+}
+
+function openVipModal() {
+  if (!currentUser) { showToast("Inicia sesión para hacerte VIP."); openAuthModal(); return; }
+  if (currentUser.accountRole !== "editor") { showToast("La membresía VIP es para editores."); return; }
+  if (currentUser.isVip) { showToast("Ya eres VIP 🎉"); return; }
+  openModal(`
+    <h3>⭐ Hazte VIP — ${VIP_PRICE}</h3>
+    <p class="modal-sub">Con VIP puedes postularte a las campañas más grandes que los creadores marquen como VIP. Elige tu método de pago; tu membresía se activa cuando el equipo confirme el pago (normalmente el mismo día).</p>
+    ${paymentMethodsHTML("payVip")}
+    <p class="field-hint">Se abrirá la pasarela en una pestaña nueva y quedará un registro pendiente de confirmación.</p>
+  `);
+}
+
+async function payVip(metodo) {
+  if (!requireDB()) return;
+  const link = PAYMENT_LINKS[metodo];
+  if (link && link !== "#") window.open(link, "_blank");
+
+  const { error } = await supabaseClient.from("pagos").insert({
+    profile_id: currentUser.id, tipo: "vip", metodo, monto: VIP_PRICE,
+  });
+  if (error) { showToast("No se pudo registrar el pago: " + error.message); return; }
+
+  await loadAllData();
+  closeModal();
+  showToast("✅ Pago registrado. Tu VIP se activará al confirmarse.");
+  render();
+}
+
+function openFundModal(pubId, monto) {
+  if (!currentUser) { openAuthModal(); return; }
+  openModal(`
+    <h3>Fondear presupuesto de la campaña</h3>
+    <p class="modal-sub">Monto declarado: <strong>${monto}</strong>. Elige cómo vas a pagar; el equipo confirmará el fondeo y los editores seleccionados podrán cobrar su parte.</p>
+    ${paymentMethodsHTML("payFund", `'${pubId}'`)}
+  `);
+}
+
+async function payFund(pubId, metodo) {
+  if (!requireDB()) return;
+  const link = PAYMENT_LINKS[metodo];
+  if (link && link !== "#") window.open(link, "_blank");
+  const pub = PUBLICACIONES.find(x => x.id === pubId);
+
+  const { error } = await supabaseClient.from("pagos").insert({
+    profile_id: currentUser.id, tipo: "campana", publicacion_id: pubId, metodo, monto: pub ? pub.budget : null,
+  });
+  if (error) { showToast("No se pudo registrar el pago: " + error.message); return; }
+
+  await loadAllData();
+  closeModal();
+  showToast("✅ Fondeo registrado, pendiente de confirmación.");
+  render();
+}
+
+async function confirmarPago(pagoId) {
+  if (!requireDB()) return;
+  const pago = PAGOS.find(x => x.id === pagoId);
+  if (!pago) return;
+
+  const { error: err1 } = await supabaseClient.from("pagos").update({ status: "confirmado" }).eq("id", pagoId);
+  if (err1) { showToast("No se pudo confirmar: " + err1.message); return; }
+
+  if (pago.tipo === "vip") {
+    await supabaseClient.from("profiles").update({ is_vip: true }).eq("id", pago.profileId);
+  } else if (pago.tipo === "campana" && pago.publicacionId) {
+    await supabaseClient.from("publicaciones").update({ funded: true }).eq("id", pago.publicacionId);
+  }
+  await loadAllData();
+  showToast("✅ Pago confirmado");
+  render();
+}
+
+async function rechazarPago(pagoId) {
+  if (!requireDB()) return;
+  const { error } = await supabaseClient.from("pagos").update({ status: "rechazado" }).eq("id", pagoId);
+  if (error) { showToast("No se pudo rechazar: " + error.message); return; }
+  await loadAllData();
+  showToast("Pago rechazado");
+  render();
+}
+
+async function toggleCampanaVip(pubId, nuevoValor) {
+  if (!requireDB()) return;
+  const { error } = await supabaseClient.from("publicaciones").update({ is_vip: nuevoValor }).eq("id", pubId);
+  if (error) { showToast("No se pudo actualizar: " + error.message); return; }
+  await loadAllData();
+  showToast(nuevoValor ? "Campaña marcada como VIP" : "Campaña ya no es VIP");
+  render();
+}
+
+/* ===== Toast ===== */
+let toastTimer = null;
+function showToast(text) {
+  const existing = document.getElementById("eh-toast");
+  if (existing) existing.remove();
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.id = "eh-toast";
+  toast.textContent = text;
+  document.body.appendChild(toast);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.remove(), 3200);
+}
+
+/* ===== Router ===== */
+const app = document.getElementById("app");
+
+function updateActiveNav(route) {
+  document.querySelectorAll("#nav-links a").forEach(a => {
+    a.classList.toggle("active", a.dataset.route === route);
+  });
+}
+
+function render() {
+  const hash = window.location.hash || "#/";
+  const [path, queryString] = hash.replace(/^#/, "").split("?");
+  const params = new URLSearchParams(queryString || "");
+  const route = path === "/" || path === "" ? "home" : path.replace(/^\//, "");
+
+  window.scrollTo(0, 0);
+
+  switch (route) {
+    case "home":
+      app.innerHTML = pageHome();
+      updateActiveNav("home");
+      break;
+    case "campana":
+      app.innerHTML = pageCampana();
+      updateActiveNav("campana");
+      setupCampanaFilters();
+      break;
+    case "editores":
+      app.innerHTML = pageEditores();
+      updateActiveNav("editores");
+      setupEditoresFilters(params.get("nicho") || "all");
+      break;
+    case "creadores":
+      app.innerHTML = pageCreadores();
+      updateActiveNav("creadores");
+      break;
+    case "publicar":
+      app.innerHTML = pagePublicar();
+      updateActiveNav("");
+      setupPublicarForm();
+      break;
+    case "perfil":
+      app.innerHTML = pagePerfil(params);
+      updateActiveNav("");
+      break;
+    case "campana-detalle":
+      app.innerHTML = pageCampanaDetalle(params.get("id"));
+      updateActiveNav("campana");
+      break;
+    case "admin":
+      app.innerHTML = pageAdmin();
+      updateActiveNav("admin");
+      break;
+    default:
+      app.innerHTML = pageHome();
+      updateActiveNav("home");
+  }
+}
+
+window.addEventListener("hashchange", render);
+window.addEventListener("DOMContentLoaded", async () => {
+  if (!DB_CONFIGURADA) {
+    showToast("⚠️ Base de datos no conectada: configura Supabase en el código (SUPABASE_URL / SUPABASE_ANON_KEY).");
+  } else {
+    await restoreSession();
+    await loadAllData();
+  }
+  renderNavActions();
+  render();
+  if (pendingGoogleUser) openGoogleCompleteModal();
+});
+</script>
+</body>
+</html>
